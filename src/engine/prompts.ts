@@ -44,7 +44,7 @@ const VOICE = `Voice
 const SCENES = `Choosing scenes. Let the content decide:
 - graph: parts and how they connect or hand things over. Memory layout with pointers, state machines, request paths, reference graphs. \`flow\` sends a token along an edge.
 - grid: anything indexed by row and column. Page tables, bitmaps, matrices, DP tables, truth tables. \`set\` changes a cell and the change stays.
-- array: elements whose positions or indexes matter. Search, sorting, sliding windows, buffers.
+- array: elements whose positions or indexes matter. Search, sorting, sliding windows, buffers. For blocks of memory, give every item a size in one unit, so a big block looks big.
 - containers: things that move between places. Stacks, queues, wait lists, heaps, free lists, descriptor tables.
 - timeline: order and overlap in time. Thread interleavings, protocols between hosts, scheduling, garbage collection pauses. \`arrows\` are messages or signals.
 - code: the learner must read or trace real code. \`vars\` and \`output\` show the state after the lines highlighted in that beat.
@@ -56,6 +56,7 @@ const SCENES = `Choosing scenes. Let the content decide:
 How scenes behave
 - In graph, nothing is visible until a beat lists it in \`show\`; it then stays until \`hide\`. Show an edge no earlier than both its nodes. Chart series also start hidden and stay once shown.
 - In array and containers, each beat gives the full arrangement for that beat. In code, give every variable that matters in each beat. Highlights last for their own beat only.
+- Grid cells and the \`vars\` of containers stay on screen until a later beat changes them. In every beat, check each value still showing and update the ones that are no longer true.
 - timeline \`until\`, compare \`rowsShown\` and recap \`pointsShown\` never go down, and the last beat reveals everything.
 - The screen is a portrait phone. Graph cells are col 0 to 2 and row 0 to 5, one node each. Lay the graph out in reading order, connect neighbouring cells, and do not run an edge through a third node.
 - Rows and columns in a grid and indexes in an array count from 0. Code lines count from 1.

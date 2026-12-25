@@ -103,7 +103,17 @@ const ArrayScene = z.strictObject({
   alt,
   title: text(60),
   /** Each beat gives full state; equal item ids animate to their new index. */
-  items: z.array(z.strictObject({ id, label: text(6) })).min(2).max(10),
+  items: z
+    .array(
+      z.strictObject({
+        id,
+        label: text(6),
+        /** For memory blocks: draws the item this many units wide, in proportion to the others. Give it to all items or none. */
+        size: z.int().min(1).max(64).optional(),
+      }),
+    )
+    .min(2)
+    .max(10),
   beats: beats({
     order: z.array(id).min(1).max(10),
     pointers: z.record(text(8), z.int().min(0).max(9)).default({}),

@@ -209,6 +209,7 @@ function checkScene(s: Scene, at: string, report: Report) {
     case "array": {
       const ids = s.items.map((i) => i.id);
       unique(ids, `${at}: item id`, report);
+      if (new Set(s.items.map((i) => i.size === undefined)).size > 1) report(`${at}.items: give every item a size, or none.`);
       s.beats.forEach((b, i) => {
         known(b.order, ids, `${beat(i)}.order`, "item", report);
         unique(b.order, `${beat(i)}.order: item`, report);

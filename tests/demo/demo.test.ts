@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
+import { promisify } from "node:util";
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { buildDocx, buildPptx } from "../../fixtures/demo/make-office-files.ts";
@@ -255,15 +256,16 @@ describe("numbers", () => {
     expect(search([2, 5, 9, 14, 20, 27, 35], 9).mids.join(" ")).toBe("3 1 2");
   });
 
-  it("python in the reels and questions prints what we say", () => {
+  it("python in the reels and questions prints what we say", async () => {
     const python = ["python", "python3"].find((p) => { try { execFileSync(p, ["--version"], { stdio: "ignore" }); return true; } catch { return false; } });
     if (!python) return;
-    const run = (src: string) => execFileSync(python, ["-I", "-c", src]).toString().trim();
+    const run = async (src: string) => (await promisify(execFile)(python, ["-I", "-c", src])).stdout.trim();
     const q = questions.find((x) => x.type === "output")!;
-    expect(run(q.code!)).toBe(q.type === "output" && q.answer);
     const code = scene("sorted-invariant-core", "code").lines.join("\n");
-    expect(run(`${code}\nprint(find([${sorted}], 44), find([${sorted}], 5))`)).toBe("6 -1");
-  });
+    const [printed, found] = await Promise.all([run(q.code!), run(`${code}\nprint(find([${sorted}], 44), find([${sorted}], 5))`)]);
+    expect(printed).toBe(q.type === "output" && q.answer);
+    expect(found).toBe("6 -1");
+  }, 30_000); // starting Python is slow on a busy machine
 
   it("hashing", () => {
     const keys = [10, 22, 31, 4, 15, 28];

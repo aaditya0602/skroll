@@ -1,0 +1,3869 @@
+{
+ "schemaVersion": 1,
+ "courseId": "skroll-gallery",
+ "version": 1,
+ "title": "Systems in motion",
+ "builtAt": "2026-01-01T00:00:00Z",
+ "units": [
+  {
+   "id": "memory",
+   "title": "Memory",
+   "order": 0
+  },
+  {
+   "id": "concurrency",
+   "title": "Concurrency",
+   "order": 1
+  },
+  {
+   "id": "methods",
+   "title": "Search and learning",
+   "order": 2
+  }
+ ],
+ "objectives": [
+  {
+   "id": "o-paging",
+   "unitId": "memory",
+   "text": "Explain paging and address translation.",
+   "evidence": [
+    {
+     "chunkId": "mem-1",
+     "quote": "The page table maps each virtual page number to a physical frame number. The offset within the page is copied unchanged."
+    }
+   ],
+   "status": "supported"
+  },
+  {
+   "id": "o-tlb",
+   "unitId": "memory",
+   "text": "Explain the tlb.",
+   "evidence": [
+    {
+     "chunkId": "mem-2",
+     "quote": "The TLB is a small cache of recent translations. A hit avoids the extra memory access for the page table."
+    }
+   ],
+   "status": "supported"
+  },
+  {
+   "id": "o-free-lists",
+   "unitId": "memory",
+   "text": "Explain free lists and fit policies.",
+   "evidence": [
+    {
+     "chunkId": "mem-3",
+     "quote": "First fit takes the first free block that is large enough. Best fit takes the smallest free block that is large enough."
+    }
+   ],
+   "status": "supported"
+  },
+  {
+   "id": "o-call-stack",
+   "unitId": "memory",
+   "text": "Explain stack frames.",
+   "evidence": [
+    {
+     "chunkId": "mem-4",
+     "quote": "Each call pushes a new frame holding its own arguments and local variables. Returning pops that frame."
+    }
+   ],
+   "status": "supported"
+  },
+  {
+   "id": "o-process-states",
+   "unitId": "concurrency",
+   "text": "Explain process states.",
+   "evidence": [
+    {
+     "chunkId": "con-1",
+     "quote": "A process that waits for I/O is blocked. When the I/O completes it becomes ready, not running."
+    }
+   ],
+   "status": "supported"
+  },
+  {
+   "id": "o-races",
+   "unitId": "concurrency",
+   "text": "Explain race conditions.",
+   "evidence": [
+    {
+     "chunkId": "con-2",
+     "quote": "An increment is a load, an add and a store. If another thread runs between the load and the store, an update can be lost."
+    }
+   ],
+   "status": "supported"
+  },
+  {
+   "id": "o-semaphores",
+   "unitId": "concurrency",
+   "text": "Explain semaphores.",
+   "evidence": [
+    {
+     "chunkId": "con-3",
+     "quote": "sem_wait blocks while the value is zero. sem_post adds one and wakes a waiting thread, if there is one."
+    }
+   ],
+   "status": "supported"
+  },
+  {
+   "id": "o-binary-search",
+   "unitId": "methods",
+   "text": "Explain binary search.",
+   "evidence": [
+    {
+     "chunkId": "alg-1",
+     "quote": "Each comparison with the middle element discards half of the remaining range, so n elements need about log2 n steps."
+    }
+   ],
+   "status": "supported"
+  },
+  {
+   "id": "o-gradient-descent",
+   "unitId": "methods",
+   "text": "Explain gradient descent.",
+   "evidence": [
+    {
+     "chunkId": "alg-2",
+     "quote": "Move against the gradient: w becomes w minus the learning rate times the gradient. Too large a rate overshoots the minimum."
+    }
+   ],
+   "status": "supported"
+  },
+  {
+   "id": "o-deadlock",
+   "unitId": "concurrency",
+   "text": "State the four conditions for deadlock and break one of them.",
+   "evidence": [],
+   "status": "missing"
+  },
+  {
+   "id": "o-replacement",
+   "unitId": "memory",
+   "text": "Compare LRU and clock page replacement.",
+   "evidence": [],
+   "status": "missing"
+  }
+ ],
+ "concepts": [
+  {
+   "id": "paging",
+   "unitId": "memory",
+   "objectiveIds": [
+    "o-paging"
+   ],
+   "title": "Paging and address translation",
+   "summary": "How a virtual address becomes a physical one, one page at a time.",
+   "prerequisites": [],
+   "evidence": [
+    {
+     "chunkId": "mem-1",
+     "quote": "The page table maps each virtual page number to a physical frame number. The offset within the page is copied unchanged."
+    }
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "tlb",
+   "unitId": "memory",
+   "objectiveIds": [
+    "o-tlb"
+   ],
+   "title": "The TLB",
+   "summary": "A small cache that makes most translations nearly free.",
+   "prerequisites": [
+    "paging"
+   ],
+   "evidence": [
+    {
+     "chunkId": "mem-2",
+     "quote": "The TLB is a small cache of recent translations. A hit avoids the extra memory access for the page table."
+    }
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "free-lists",
+   "unitId": "memory",
+   "objectiveIds": [
+    "o-free-lists"
+   ],
+   "title": "Free lists and fit policies",
+   "summary": "How malloc picks a block, and what fragmentation costs.",
+   "prerequisites": [],
+   "evidence": [
+    {
+     "chunkId": "mem-3",
+     "quote": "First fit takes the first free block that is large enough. Best fit takes the smallest free block that is large enough."
+    }
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "call-stack",
+   "unitId": "memory",
+   "objectiveIds": [
+    "o-call-stack"
+   ],
+   "title": "Stack frames",
+   "summary": "Why every call gets its own copy of its local variables.",
+   "prerequisites": [],
+   "evidence": [
+    {
+     "chunkId": "mem-4",
+     "quote": "Each call pushes a new frame holding its own arguments and local variables. Returning pops that frame."
+    }
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "process-states",
+   "unitId": "concurrency",
+   "objectiveIds": [
+    "o-process-states"
+   ],
+   "title": "Process states",
+   "summary": "Ready, running and blocked, and what moves a process between them.",
+   "prerequisites": [],
+   "evidence": [
+    {
+     "chunkId": "con-1",
+     "quote": "A process that waits for I/O is blocked. When the I/O completes it becomes ready, not running."
+    }
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "races",
+   "unitId": "concurrency",
+   "objectiveIds": [
+    "o-races"
+   ],
+   "title": "Race conditions",
+   "summary": "How two correct-looking increments can lose an update.",
+   "prerequisites": [
+    "process-states"
+   ],
+   "evidence": [
+    {
+     "chunkId": "con-2",
+     "quote": "An increment is a load, an add and a store. If another thread runs between the load and the store, an update can be lost."
+    }
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "semaphores",
+   "unitId": "concurrency",
+   "objectiveIds": [
+    "o-semaphores"
+   ],
+   "title": "Semaphores",
+   "summary": "A counter that can put threads to sleep and wake them.",
+   "prerequisites": [
+    "races",
+    "process-states"
+   ],
+   "evidence": [
+    {
+     "chunkId": "con-3",
+     "quote": "sem_wait blocks while the value is zero. sem_post adds one and wakes a waiting thread, if there is one."
+    }
+   ],
+   "difficulty": 3
+  },
+  {
+   "id": "binary-search",
+   "unitId": "methods",
+   "objectiveIds": [
+    "o-binary-search"
+   ],
+   "title": "Binary search",
+   "summary": "Halving a sorted range until one candidate is left.",
+   "prerequisites": [],
+   "evidence": [
+    {
+     "chunkId": "alg-1",
+     "quote": "Each comparison with the middle element discards half of the remaining range, so n elements need about log2 n steps."
+    }
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "gradient-descent",
+   "unitId": "methods",
+   "objectiveIds": [
+    "o-gradient-descent"
+   ],
+   "title": "Gradient descent",
+   "summary": "Walking downhill on a loss curve, one step at a time.",
+   "prerequisites": [],
+   "evidence": [
+    {
+     "chunkId": "alg-2",
+     "quote": "Move against the gradient: w becomes w minus the learning rate times the gradient. Too large a rate overshoots the minimum."
+    }
+   ],
+   "difficulty": 2
+  }
+ ],
+ "reels": [
+  {
+   "id": "paging-core",
+   "conceptId": "paging",
+   "role": "core",
+   "format": "explainer",
+   "title": "Where a pointer really points",
+   "scenes": [
+    {
+     "kind": "hook",
+     "alt": "Title card: your pointer is not a real address.",
+     "headline": "Your pointer is not a real address",
+     "sub": "The hardware rewrites every single one before it touches memory.",
+     "beats": [
+      {
+       "say": "Print a pointer and you see a number. It is not the place in memory where your data sits."
+      },
+      {
+       "say": "Something translates it, on every load and every store. That something is the page table."
+      }
+     ]
+    },
+    {
+     "kind": "graph",
+     "alt": "A virtual address goes from the CPU to the page table. A valid page leads to physical memory. An invalid page leads to the operating system, which loads the page and retries.",
+     "title": "One address, one detour",
+     "nodes": [
+      {
+       "id": "cpu",
+       "label": "CPU",
+       "sub": "virtual address",
+       "shape": "round",
+       "tone": "a",
+       "col": 1,
+       "row": 0
+      },
+      {
+       "id": "table",
+       "label": "Page table",
+       "sub": "one entry per page",
+       "shape": "box",
+       "tone": "neutral",
+       "col": 1,
+       "row": 1
+      },
+      {
+       "id": "valid",
+       "label": "Valid?",
+       "shape": "diamond",
+       "tone": "b",
+       "col": 1,
+       "row": 2
+      },
+      {
+       "id": "ram",
+       "label": "Physical memory",
+       "shape": "cylinder",
+       "tone": "c",
+       "col": 0,
+       "row": 3
+      },
+      {
+       "id": "os",
+       "label": "OS fault handler",
+       "sub": "loads the page",
+       "shape": "box",
+       "tone": "neutral",
+       "col": 2,
+       "row": 3
+      }
+     ],
+     "edges": [
+      {
+       "id": "e1",
+       "from": "cpu",
+       "to": "table",
+       "label": "page number",
+       "dashed": false
+      },
+      {
+       "id": "e2",
+       "from": "table",
+       "to": "valid",
+       "dashed": false
+      },
+      {
+       "id": "e3",
+       "from": "valid",
+       "to": "ram",
+       "label": "yes",
+       "dashed": false
+      },
+      {
+       "id": "e4",
+       "from": "valid",
+       "to": "os",
+       "label": "no",
+       "dashed": false
+      },
+      {
+       "id": "e5",
+       "from": "os",
+       "to": "table",
+       "label": "retry",
+       "dashed": true
+      }
+     ],
+     "beats": [
+      {
+       "say": "The CPU issues a virtual address, and the page number inside it picks one entry in the page table.",
+       "show": [
+        "cpu",
+        "table",
+        "e1"
+       ],
+       "hide": [],
+       "highlight": [],
+       "flow": [
+        "e1"
+       ],
+       "relabel": {}
+      },
+      {
+       "say": "If that entry is valid, it names a physical frame and the access goes straight to memory.",
+       "show": [
+        "valid",
+        "ram",
+        "e2",
+        "e3"
+       ],
+       "hide": [],
+       "highlight": [
+        "ram"
+       ],
+       "flow": [
+        "e2",
+        "e3"
+       ],
+       "relabel": {}
+      },
+      {
+       "say": "If not, the CPU traps to the operating system, which loads the page, fixes the entry and tries again.",
+       "show": [
+        "os",
+        "e4",
+        "e5"
+       ],
+       "hide": [],
+       "highlight": [
+        "os"
+       ],
+       "flow": [
+        "e4",
+        "e5"
+       ],
+       "relabel": {}
+      }
+     ]
+    },
+    {
+     "kind": "grid",
+     "alt": "A page table with a valid bit and a frame number for pages zero to four. Page three starts invalid and is filled in with frame seven after a fault.",
+     "title": "The table is just rows",
+     "columns": [
+      "Valid",
+      "Frame"
+     ],
+     "rows": [
+      {
+       "header": "Page 0",
+       "cells": [
+        "1",
+        "3"
+       ]
+      },
+      {
+       "header": "Page 1",
+       "cells": [
+        "1",
+        "0"
+       ]
+      },
+      {
+       "header": "Page 2",
+       "cells": [
+        "1",
+        "5"
+       ]
+      },
+      {
+       "header": "Page 3",
+       "cells": [
+        "0",
+        "none"
+       ]
+      },
+      {
+       "header": "Page 4",
+       "cells": [
+        "1",
+        "2"
+       ]
+      }
+     ],
+     "beats": [
+      {
+       "say": "One row per virtual page. The valid bit says whether the frame number can be trusted.",
+       "highlight": [],
+       "set": []
+      },
+      {
+       "say": "Page two is valid and lives in frame five. Neighbouring pages can land anywhere.",
+       "highlight": [
+        {
+         "row": 2
+        }
+       ],
+       "set": []
+      },
+      {
+       "say": "Page three is not in memory. Touch it and you get a page fault.",
+       "highlight": [
+        {
+         "row": 3,
+         "col": 0
+        }
+       ],
+       "set": []
+      },
+      {
+       "say": "The handler reads the page into frame seven, then sets the valid bit. Your program never notices, apart from the wait.",
+       "highlight": [],
+       "set": [
+        {
+         "row": 3,
+         "col": 0,
+         "value": "1"
+        },
+        {
+         "row": 3,
+         "col": 1,
+         "value": "7"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "equation",
+     "alt": "Worked example. With 256 byte pages, address hex 2A4 is page 2, offset hex A4. Page 2 is in frame 5, so the physical address is hex 5A4.",
+     "title": "Translate 0x2A4 by hand",
+     "beats": [
+      {
+       "say": "With pages of 256 bytes, the low eight bits are the offset and the rest is the page number.",
+       "latex": "\\text{page size} = 2^{8} = 256",
+       "note": "8 offset bits"
+      },
+      {
+       "say": "Divide by the page size to get the page. That is page two.",
+       "latex": "\\left\\lfloor \\frac{\\text{0x2A4}}{2^{8}} \\right\\rfloor = 2",
+       "note": "page number"
+      },
+      {
+       "say": "What is left over is the offset, and it is never translated.",
+       "latex": "\\text{0x2A4} \\bmod 2^{8} = \\text{0xA4}",
+       "note": "offset, copied as it is"
+      },
+      {
+       "say": "Page two is in frame five, so the bytes are at 5A4 in hex.",
+       "latex": "5 \\cdot 2^{8} + \\text{0xA4} = \\text{0x5A4}",
+       "note": "physical address"
+      }
+     ]
+    },
+    {
+     "kind": "recap",
+     "alt": "Recap: the page number is looked up, the offset is copied, an invalid entry means a page fault.",
+     "points": [
+      "The page number is looked up",
+      "The offset is copied unchanged",
+      "An invalid entry is a page fault, not a crash"
+     ],
+     "beats": [
+      {
+       "say": "So: look up the page number, and copy the offset.",
+       "pointsShown": 2
+      },
+      {
+       "say": "And a page fault is routine. It is how pages get loaded in the first place.",
+       "pointsShown": 3
+      }
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "The page table maps virtual page numbers to frame numbers.",
+     "origin": "source",
+     "evidence": [
+      {
+       "chunkId": "mem-1",
+       "quote": "The page table maps each virtual page number to a physical frame number. The offset within the page is copied unchanged."
+      }
+     ]
+    },
+    {
+     "text": "The offset is copied unchanged.",
+     "origin": "source",
+     "evidence": [
+      {
+       "chunkId": "mem-1",
+       "quote": "The page table maps each virtual page number to a physical frame number. The offset within the page is copied unchanged."
+      }
+     ]
+    },
+    {
+     "text": "The worked example uses 256 byte pages. Real systems usually use 4096 bytes or more.",
+     "origin": "generated",
+     "evidence": []
+    }
+   ],
+   "deeper": {
+    "paragraphs": [
+     "A 48 bit address space with 4 KiB pages has 2^36 pages. A flat table with 8 byte entries would need 512 GiB for each process, so real tables are trees. Only the branches that are in use exist.",
+     "Entries also carry permission bits. A write to a read-only page faults too, which is how copy-on-write works: both processes share a frame until one of them writes."
+    ],
+    "evidence": [
+     {
+      "chunkId": "mem-1",
+      "quote": "The page table maps each virtual page number to a physical frame number. The offset within the page is copied unchanged."
+     }
+    ]
+   },
+   "sim": {
+    "engine": "address-translation",
+    "prompt": "Flip the bits of a virtual address and watch where it lands.",
+    "pageBits": 6,
+    "pageTable": [
+     {
+      "vpn": 0,
+      "pfn": 3,
+      "valid": true
+     },
+     {
+      "vpn": 1,
+      "pfn": 0,
+      "valid": true
+     },
+     {
+      "vpn": 2,
+      "pfn": 5,
+      "valid": true
+     },
+     {
+      "vpn": 3,
+      "pfn": 0,
+      "valid": false
+     },
+     {
+      "vpn": 4,
+      "pfn": 2,
+      "valid": true
+     }
+    ]
+   },
+   "theme": "notebook",
+   "timeline": {
+    "beatStarts": [
+     [
+      0,
+      5862
+     ],
+     [
+      11724,
+      18108,
+      23970
+     ],
+     [
+      30528,
+      36158,
+      41498,
+      45852
+     ],
+     [
+      53396,
+      59374,
+      63438,
+      67618
+     ],
+     [
+      71682,
+      75224
+     ]
+    ],
+    "totalMs": 80274
+   },
+   "questionIds": [
+    "q-paging-1",
+    "q-paging-2",
+    "q-paging-3"
+   ],
+   "mathml": {
+    "3": [
+     "<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mtext>page size</mtext><mo>=</mo><msup><mn>2</mn><mn>8</mn></msup><mo>=</mo><mn>256</mn></mrow><annotation encoding=\"application/x-tex\">\\text{page size} = 2^{8} = 256</annotation></semantics></math></span>",
+     "<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mrow><mo fence=\"true\">⌊</mo><mfrac><mtext>0x2A4</mtext><msup><mn>2</mn><mn>8</mn></msup></mfrac><mo fence=\"true\">⌋</mo></mrow><mo>=</mo><mn>2</mn></mrow><annotation encoding=\"application/x-tex\">\\left\\lfloor \\frac{\\text{0x2A4}}{2^{8}} \\right\\rfloor = 2</annotation></semantics></math></span>",
+     "<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mtext>0x2A4</mtext><mtext> </mtext><mo lspace=\"0.22em\" rspace=\"0.22em\"><mrow><mi mathvariant=\"normal\">m</mi><mi mathvariant=\"normal\">o</mi><mi mathvariant=\"normal\">d</mi></mrow></mo><mtext> </mtext><msup><mn>2</mn><mn>8</mn></msup><mo>=</mo><mtext>0xA4</mtext></mrow><annotation encoding=\"application/x-tex\">\\text{0x2A4} \\bmod 2^{8} = \\text{0xA4}</annotation></semantics></math></span>",
+     "<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mn>5</mn><mo>⋅</mo><msup><mn>2</mn><mn>8</mn></msup><mo>+</mo><mtext>0xA4</mtext><mo>=</mo><mtext>0x5A4</mtext></mrow><annotation encoding=\"application/x-tex\">5 \\cdot 2^{8} + \\text{0xA4} = \\text{0x5A4}</annotation></semantics></math></span>"
+    ]
+   }
+  },
+  {
+   "id": "tlb-core",
+   "conceptId": "tlb",
+   "role": "core",
+   "format": "explainer",
+   "title": "The cache that saves paging",
+   "scenes": [
+    {
+     "kind": "hook",
+     "alt": "Title card: paging should double the cost of memory.",
+     "headline": "Paging should make memory twice as slow",
+     "sub": "Every load needs the table first, and the table is in memory too.",
+     "beats": [
+      {
+       "say": "One load, two trips to memory: first the page table, then the data. That should hurt."
+      }
+     ]
+    },
+    {
+     "kind": "chart",
+     "alt": "Bar chart of average access time. 201 nanoseconds with no hits, 151 at a 50 percent hit rate, 111 at 90 percent and 102 at 99 percent.",
+     "title": "Hits make the detour vanish",
+     "chart": "bar",
+     "x": {
+      "label": "TLB hit rate",
+      "min": -0.6,
+      "max": 3.6,
+      "ticks": [
+       {
+        "at": 0,
+        "label": "0%"
+       },
+       {
+        "at": 1,
+        "label": "50%"
+       },
+       {
+        "at": 2,
+        "label": "90%"
+       },
+       {
+        "at": 3,
+        "label": "99%"
+       }
+      ]
+     },
+     "y": {
+      "label": "Average access, ns",
+      "min": 0,
+      "max": 220,
+      "ticks": [
+       {
+        "at": 0,
+        "label": "0"
+       },
+       {
+        "at": 100,
+        "label": "100"
+       },
+       {
+        "at": 200,
+        "label": "200"
+       }
+      ]
+     },
+     "series": [
+      {
+       "id": "avg",
+       "label": "Average time",
+       "tone": "a",
+       "points": [
+        [
+         0,
+         201
+        ],
+        [
+         1,
+         151
+        ],
+        [
+         2,
+         111
+        ],
+        [
+         3,
+         102
+        ]
+       ]
+      }
+     ],
+     "beats": [
+      {
+       "say": "Say memory takes 100 nanoseconds and a TLB check takes one. With no hits, a load costs 201.",
+       "show": [
+        "avg"
+       ],
+       "highlight": [],
+       "marker": {
+        "x": 0,
+        "y": 201,
+        "label": "two trips"
+       }
+      },
+      {
+       "say": "At a 99 percent hit rate the average is 102. The table walk has almost disappeared.",
+       "show": [],
+       "highlight": [],
+       "marker": {
+        "x": 3,
+        "y": 102,
+        "label": "102 ns"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "compare",
+     "alt": "Comparison of a TLB hit and a TLB miss by memory trips, time and who does the work.",
+     "title": "Hit or miss",
+     "left": "TLB hit",
+     "right": "TLB miss",
+     "rows": [
+      {
+       "aspect": "Memory trips",
+       "left": "One: just the data",
+       "right": "Two: table entry, then data"
+      },
+      {
+       "aspect": "Cost here",
+       "left": "101 ns",
+       "right": "201 ns"
+      },
+      {
+       "aspect": "Afterwards",
+       "left": "Nothing changes",
+       "right": "The translation is cached for next time"
+      }
+     ],
+     "beats": [
+      {
+       "say": "A hit goes straight to the data. A miss pays for the table entry first.",
+       "rowsShown": 2
+      },
+      {
+       "say": "But a miss also teaches the TLB, so the next access to that page is quick.",
+       "rowsShown": 3
+      }
+     ]
+    },
+    {
+     "kind": "recap",
+     "alt": "Recap: the TLB caches translations, hits skip the table, and locality keeps the hit rate high.",
+     "points": [
+      "The TLB caches translations",
+      "A hit skips the page table",
+      "Locality keeps the hit rate high"
+     ],
+     "beats": [
+      {
+       "say": "A small cache of translations, saved by the fact that programs keep touching the same few pages.",
+       "pointsShown": 3
+      }
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "A TLB hit avoids the extra memory access.",
+     "origin": "source",
+     "evidence": [
+      {
+       "chunkId": "mem-2",
+       "quote": "The TLB is a small cache of recent translations. A hit avoids the extra memory access for the page table."
+      }
+     ]
+    },
+    {
+     "text": "The 100 ns and 1 ns costs are round numbers chosen for the example.",
+     "origin": "generated",
+     "evidence": []
+    }
+   ],
+   "deeper": {
+    "paragraphs": [
+     "The average is 1 + 100 + (1 - h) * 100 nanoseconds, where h is the hit rate: the TLB check, the data, and a table access only on a miss.",
+     "With a four level page table a miss costs up to four extra accesses, which is why hit rates matter even more in practice."
+    ],
+    "evidence": [
+     {
+      "chunkId": "mem-2",
+      "quote": "The TLB is a small cache of recent translations. A hit avoids the extra memory access for the page table."
+     }
+    ]
+   },
+   "theme": "poster",
+   "timeline": {
+    "beatStarts": [
+     [
+      0
+     ],
+     [
+      5630,
+      11608
+     ],
+     [
+      17122,
+      21940
+     ],
+     [
+      26932
+     ]
+    ],
+    "totalMs": 33200
+   },
+   "questionIds": [
+    "q-tlb-1"
+   ],
+   "mathml": {}
+  },
+  {
+   "id": "free-lists-core",
+   "conceptId": "free-lists",
+   "role": "core",
+   "format": "comparison",
+   "title": "malloc goes shopping",
+   "scenes": [
+    {
+     "kind": "hook",
+     "alt": "Title card: malloc has to pick a hole.",
+     "headline": "malloc has to pick a hole",
+     "sub": "You ask for 24 bytes. It has 16, 48 and 32 free.",
+     "beats": [
+      {
+       "say": "You ask for 24 bytes. The allocator has a list of holes and has to choose one."
+      }
+     ]
+    },
+    {
+     "kind": "containers",
+     "alt": "A free list with blocks of 16, 48 and 32 bytes. First fit takes the 48 byte block. Best fit takes the 32 byte block.",
+     "title": "Two ways to choose",
+     "containers": [
+      {
+       "id": "free",
+       "label": "Free list",
+       "layout": "queue"
+      },
+      {
+       "id": "used",
+       "label": "In use",
+       "layout": "set"
+      }
+     ],
+     "items": [
+      {
+       "id": "b16",
+       "label": "16 bytes",
+       "tone": "a"
+      },
+      {
+       "id": "b48",
+       "label": "48 bytes",
+       "tone": "a"
+      },
+      {
+       "id": "b32",
+       "label": "32 bytes",
+       "tone": "a"
+      },
+      {
+       "id": "x64",
+       "label": "64 bytes",
+       "tone": "neutral"
+      }
+     ],
+     "beats": [
+      {
+       "say": "Three holes, in list order. The request is for 24 bytes.",
+       "place": {
+        "free": [
+         "b16",
+         "b48",
+         "b32"
+        ],
+        "used": [
+         "x64"
+        ]
+       },
+       "highlight": [],
+       "vars": {
+        "request": "24",
+        "policy": "none"
+       }
+      },
+      {
+       "say": "First fit walks the list. Sixteen is too small, 48 is big enough, so it stops there.",
+       "place": {
+        "free": [
+         "b16",
+         "b32"
+        ],
+        "used": [
+         "x64",
+         "b48"
+        ]
+       },
+       "highlight": [
+        "b48"
+       ],
+       "vars": {
+        "policy": "first fit",
+        "spare": "24"
+       }
+      },
+      {
+       "say": "Best fit reads the whole list and takes 32, the tightest hole that works. Only eight bytes are spare.",
+       "place": {
+        "free": [
+         "b16",
+         "b48"
+        ],
+        "used": [
+         "x64",
+         "b32"
+        ]
+       },
+       "highlight": [
+        "b32"
+       ],
+       "vars": {
+        "policy": "best fit",
+        "spare": "8"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "array",
+     "alt": "A heap drawn to scale with blocks of 6, 2, 4, 2 and 8 words. The free block of 6 splits into 4 in use and 2 free. Later the used block of 2 is freed and joins the free space on both sides into 8.",
+     "title": "Split on malloc, join on free",
+     "items": [
+      {
+       "id": "f6",
+       "label": "6/0",
+       "size": 6
+      },
+      {
+       "id": "u2",
+       "label": "2/1",
+       "size": 2
+      },
+      {
+       "id": "f4",
+       "label": "4/0",
+       "size": 4
+      },
+      {
+       "id": "v2",
+       "label": "2/1",
+       "size": 2
+      },
+      {
+       "id": "f8",
+       "label": "8/0",
+       "size": 8
+      },
+      {
+       "id": "n4",
+       "label": "4/1",
+       "size": 4
+      },
+      {
+       "id": "r2",
+       "label": "2/0",
+       "size": 2
+      },
+      {
+       "id": "m8",
+       "label": "8/0",
+       "size": 8
+      }
+     ],
+     "beats": [
+      {
+       "say": "Each box is a block: its size in words, then one if it is in use. We need four words.",
+       "order": [
+        "f6",
+        "u2",
+        "f4",
+        "v2",
+        "f8"
+       ],
+       "pointers": {
+        "p": 0
+       },
+       "highlight": [],
+       "dim": []
+      },
+      {
+       "say": "The first block has six. Keep four, and the other two stay free.",
+       "order": [
+        "n4",
+        "r2",
+        "u2",
+        "f4",
+        "v2",
+        "f8"
+       ],
+       "pointers": {
+        "p": 0,
+        "rest": 1
+       },
+       "highlight": [
+        "n4",
+        "r2"
+       ],
+       "dim": []
+      },
+      {
+       "say": "Now free the next block. It has free space on both sides, so all three join into eight.",
+       "order": [
+        "n4",
+        "m8",
+        "v2",
+        "f8"
+       ],
+       "pointers": {
+        "p": 1
+       },
+       "highlight": [
+        "m8"
+       ],
+       "dim": []
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "alt": "C code for a first fit search through a linked free list. It returns the first block that is large enough.",
+     "title": "First fit is one loop",
+     "language": "c",
+     "lines": [
+      "block *first_fit(size_t need) {",
+      "  block *b = free_list;",
+      "  while (b != NULL) {",
+      "    if (b->size >= need)",
+      "      return b;",
+      "    b = b->next;",
+      "  }",
+      "  return NULL;  // ask the OS for more",
+      "}"
+     ],
+     "beats": [
+      {
+       "say": "Start at the head of the list.",
+       "highlight": [
+        2
+       ],
+       "vars": {
+        "need": "24",
+        "b->size": "16"
+       }
+      },
+      {
+       "say": "Sixteen is less than 24, so move on to the next block.",
+       "highlight": [
+        4,
+        6
+       ],
+       "vars": {
+        "b->size": "48"
+       }
+      },
+      {
+       "say": "Forty-eight is enough. Return it and stop looking.",
+       "highlight": [
+        4,
+        5
+       ],
+       "vars": {}
+      },
+      {
+       "say": "If the loop runs out, no hole fits, even if the free bytes add up to plenty.",
+       "highlight": [
+        8
+       ],
+       "vars": {
+        "b->size": "none"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "recap",
+     "alt": "Recap: first fit is quick, best fit wastes less per request, and both can fragment the heap.",
+     "points": [
+      "First fit stops early",
+      "Best fit leaves the smallest leftover",
+      "Both can still fragment the heap"
+     ],
+     "beats": [
+      {
+       "say": "First fit is quick and best fit is thrifty. Neither one saves you from fragmentation.",
+       "pointsShown": 3
+      }
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "First fit takes the first block that is large enough.",
+     "origin": "source",
+     "evidence": [
+      {
+       "chunkId": "mem-3",
+       "quote": "First fit takes the first free block that is large enough. Best fit takes the smallest free block that is large enough."
+      }
+     ]
+    },
+    {
+     "text": "Best fit takes the smallest block that is large enough.",
+     "origin": "source",
+     "evidence": [
+      {
+       "chunkId": "mem-3",
+       "quote": "First fit takes the first free block that is large enough. Best fit takes the smallest free block that is large enough."
+      }
+     ]
+    },
+    {
+     "text": "The block sizes are invented for the example.",
+     "origin": "generated",
+     "evidence": []
+    }
+   ],
+   "deeper": {
+    "paragraphs": [
+     "Real allocators split the block they choose and put the remainder back on the list. Best fit tends to leave slivers that are too small to use again.",
+     "When a block is freed, merging it with free neighbours is called coalescing. Without it, a heap can fill with small holes that never grow back."
+    ],
+    "evidence": [
+     {
+      "chunkId": "mem-3",
+      "quote": "First fit takes the first free block that is large enough. Best fit takes the smallest free block that is large enough."
+     }
+    ]
+   },
+   "sim": {
+    "engine": "free-list",
+    "prompt": "Allocate and free blocks until a request fails with plenty of bytes still free.",
+    "heapSize": 128,
+    "policy": "first-fit"
+   },
+   "theme": "nightboard",
+   "timeline": {
+    "beatStarts": [
+     [
+      0
+     ],
+     [
+      5224,
+      9172,
+      14744
+     ],
+     [
+      21302,
+      26932,
+      31344
+     ],
+     [
+      37090,
+      39530,
+      43362,
+      46962
+     ],
+     [
+      52070
+     ]
+    ],
+    "totalMs": 57700
+   },
+   "questionIds": [
+    "q-free-1"
+   ],
+   "mathml": {}
+  },
+  {
+   "id": "call-stack-core",
+   "conceptId": "call-stack",
+   "role": "core",
+   "format": "code-trace",
+   "title": "Every call gets its own room",
+   "scenes": [
+    {
+     "kind": "hook",
+     "alt": "Title card: one variable name, three different variables.",
+     "headline": "One name, three variables",
+     "sub": "How does fact(3) not trip over its own n?",
+     "beats": [
+      {
+       "say": "Recursion uses the same variable name at every level. Somehow the values never collide."
+      }
+     ]
+    },
+    {
+     "kind": "containers",
+     "alt": "A call stack. main calls fact of 3, which calls fact of 2, which calls fact of 1. Then the frames pop in reverse order with results 1, 2 and 6.",
+     "title": "Push, push, push, pop",
+     "containers": [
+      {
+       "id": "stack",
+       "label": "Call stack",
+       "layout": "stack",
+       "capacity": 5
+      },
+      {
+       "id": "done",
+       "label": "Returned",
+       "layout": "set"
+      }
+     ],
+     "items": [
+      {
+       "id": "main",
+       "label": "main",
+       "tone": "neutral"
+      },
+      {
+       "id": "f3",
+       "label": "fact n=3",
+       "tone": "a"
+      },
+      {
+       "id": "f2",
+       "label": "fact n=2",
+       "tone": "b"
+      },
+      {
+       "id": "f1",
+       "label": "fact n=1",
+       "tone": "c"
+      }
+     ],
+     "beats": [
+      {
+       "say": "Main calls fact of three. A new frame goes on top, with its own n.",
+       "place": {
+        "stack": [
+         "main",
+         "f3"
+        ]
+       },
+       "highlight": [
+        "f3"
+       ],
+       "vars": {
+        "result": "?"
+       }
+      },
+      {
+       "say": "It needs fact of two, which needs fact of one. Each call gets a frame of its own.",
+       "place": {
+        "stack": [
+         "main",
+         "f3",
+         "f2",
+         "f1"
+        ]
+       },
+       "highlight": [
+        "f1"
+       ],
+       "vars": {}
+      },
+      {
+       "say": "Fact of one returns one. Its frame is popped, and n equals two is back on top, untouched.",
+       "place": {
+        "stack": [
+         "main",
+         "f3",
+         "f2"
+        ],
+        "done": [
+         "f1"
+        ]
+       },
+       "highlight": [
+        "f2"
+       ],
+       "vars": {
+        "result": "1"
+       }
+      },
+      {
+       "say": "Then two, then six. Last in, first out, all the way back to main.",
+       "place": {
+        "stack": [
+         "main"
+        ],
+        "done": [
+         "f1",
+         "f2",
+         "f3"
+        ]
+       },
+       "highlight": [],
+       "vars": {
+        "result": "6"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "alt": "Recursive factorial in C with a trace of n and the printed result 6.",
+     "title": "The same story in code",
+     "language": "c",
+     "lines": [
+      "int fact(int n) {",
+      "  if (n == 1) return 1;",
+      "  return n * fact(n - 1);",
+      "}",
+      "",
+      "int main(void) {",
+      "  printf(\"%d\\n\", fact(3));",
+      "}"
+     ],
+     "beats": [
+      {
+       "say": "Main asks for fact of three, and has to wait for the answer.",
+       "highlight": [
+        7
+       ],
+       "vars": {
+        "n": "3"
+       }
+      },
+      {
+       "say": "Each level is stuck on this multiply until the deeper call returns.",
+       "highlight": [
+        3
+       ],
+       "vars": {
+        "n": "2",
+        "waiting": "2 calls"
+       }
+      },
+      {
+       "say": "The base case returns, the multiplies finish, and out comes six.",
+       "highlight": [
+        2,
+        7
+       ],
+       "vars": {
+        "n": "1",
+        "waiting": "0 calls"
+       },
+       "output": "6"
+      }
+     ]
+    },
+    {
+     "kind": "recap",
+     "alt": "Recap: a call pushes a frame, a return pops it, and locals live in the frame.",
+     "points": [
+      "A call pushes a frame",
+      "Locals live in that frame",
+      "A return pops it, and the locals are gone"
+     ],
+     "beats": [
+      {
+       "say": "Locals live exactly as long as their frame. That is why returning a pointer to one is a bad idea.",
+       "pointsShown": 3
+      }
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "Each call pushes a frame with its own locals.",
+     "origin": "source",
+     "evidence": [
+      {
+       "chunkId": "mem-4",
+       "quote": "Each call pushes a new frame holding its own arguments and local variables. Returning pops that frame."
+      }
+     ]
+    },
+    {
+     "text": "The factorial program is our own example.",
+     "origin": "generated",
+     "evidence": []
+    }
+   ],
+   "deeper": {
+    "paragraphs": [
+     "Popping a frame does not erase it. The stack pointer moves and the old bytes stay until something overwrites them, which is why a dangling pointer to a local sometimes seems to work."
+    ],
+    "evidence": [
+     {
+      "chunkId": "mem-4",
+      "quote": "Each call pushes a new frame holding its own arguments and local variables. Returning pops that frame."
+     }
+    ]
+   },
+   "theme": "notebook",
+   "timeline": {
+    "beatStarts": [
+     [
+      0
+     ],
+     [
+      5746,
+      10274,
+      15672,
+      21534
+     ],
+     [
+      26004,
+      30184,
+      34770
+     ],
+     [
+      39182
+     ]
+    ],
+    "totalMs": 45508
+   },
+   "questionIds": [
+    "q-stack-1"
+   ],
+   "mathml": {}
+  },
+  {
+   "id": "process-states-core",
+   "conceptId": "process-states",
+   "role": "core",
+   "format": "timeline",
+   "title": "Mostly, processes wait",
+   "scenes": [
+    {
+     "kind": "hook",
+     "alt": "Title card: your program is mostly not running.",
+     "headline": "Your program is mostly not running",
+     "sub": "It is ready, or it is waiting. Those are different.",
+     "beats": [
+      {
+       "say": "At any moment, most processes are not on a CPU. The interesting question is why not."
+      }
+     ]
+    },
+    {
+     "kind": "graph",
+     "alt": "State diagram. New goes to ready. Ready goes to running when dispatched. Running goes back to ready on a timer, to blocked on I/O, or to done on exit. Blocked goes to ready when the I/O completes.",
+     "title": "Three states that matter",
+     "nodes": [
+      {
+       "id": "new",
+       "label": "New",
+       "shape": "circle",
+       "tone": "neutral",
+       "col": 0,
+       "row": 0
+      },
+      {
+       "id": "ready",
+       "label": "Ready",
+       "sub": "could run",
+       "shape": "round",
+       "tone": "b",
+       "col": 0,
+       "row": 1
+      },
+      {
+       "id": "running",
+       "label": "Running",
+       "sub": "on a CPU",
+       "shape": "round",
+       "tone": "c",
+       "col": 2,
+       "row": 1
+      },
+      {
+       "id": "blocked",
+       "label": "Blocked",
+       "sub": "waiting for I/O",
+       "shape": "round",
+       "tone": "a",
+       "col": 1,
+       "row": 2
+      },
+      {
+       "id": "done",
+       "label": "Done",
+       "shape": "circle",
+       "tone": "neutral",
+       "col": 2,
+       "row": 0
+      }
+     ],
+     "edges": [
+      {
+       "id": "admit",
+       "from": "new",
+       "to": "ready",
+       "label": "admit",
+       "dashed": false
+      },
+      {
+       "id": "run",
+       "from": "ready",
+       "to": "running",
+       "label": "dispatch",
+       "dashed": false
+      },
+      {
+       "id": "timer",
+       "from": "running",
+       "to": "ready",
+       "label": "timer",
+       "dashed": false
+      },
+      {
+       "id": "io",
+       "from": "running",
+       "to": "blocked",
+       "label": "read()",
+       "dashed": false
+      },
+      {
+       "id": "wake",
+       "from": "blocked",
+       "to": "ready",
+       "label": "I/O done",
+       "dashed": false
+      },
+      {
+       "id": "exit",
+       "from": "running",
+       "to": "done",
+       "label": "exit",
+       "dashed": false
+      }
+     ],
+     "beats": [
+      {
+       "say": "Ready means it could run if a CPU were free. The scheduler dispatches it, and then it is running.",
+       "show": [
+        "new",
+        "ready",
+        "running",
+        "admit",
+        "run"
+       ],
+       "hide": [],
+       "highlight": [],
+       "flow": [
+        "admit",
+        "run"
+       ],
+       "relabel": {}
+      },
+      {
+       "say": "A timer interrupt sends it back to ready. It did nothing wrong, its turn is just over.",
+       "show": [
+        "timer"
+       ],
+       "hide": [],
+       "highlight": [
+        "ready"
+       ],
+       "flow": [
+        "timer"
+       ],
+       "relabel": {}
+      },
+      {
+       "say": "If it asks for I/O it blocks. When the data arrives it goes to ready, not to running.",
+       "show": [
+        "blocked",
+        "io",
+        "wake"
+       ],
+       "hide": [],
+       "highlight": [
+        "blocked"
+       ],
+       "flow": [
+        "io",
+        "wake"
+       ],
+       "relabel": {}
+      },
+      {
+       "say": "There is no arrow from blocked to running. Everyone goes through the ready queue.",
+       "show": [
+        "done",
+        "exit"
+       ],
+       "hide": [],
+       "highlight": [
+        "ready"
+       ],
+       "flow": [],
+       "relabel": {}
+      }
+     ]
+    },
+    {
+     "kind": "timeline",
+     "alt": "Timeline of processes A and B and a disk. A runs, starts a disk read and blocks. B runs while the disk works. When the disk finishes, A waits in ready until B's time slice ends.",
+     "title": "One CPU, two processes",
+     "tracks": [
+      {
+       "id": "a",
+       "label": "Process A"
+      },
+      {
+       "id": "b",
+       "label": "Process B"
+      },
+      {
+       "id": "disk",
+       "label": "Disk"
+      }
+     ],
+     "spans": [
+      {
+       "id": "a1",
+       "track": "a",
+       "start": 0,
+       "end": 25,
+       "label": "running",
+       "tone": "c"
+      },
+      {
+       "id": "b0",
+       "track": "b",
+       "start": 0,
+       "end": 25,
+       "label": "ready",
+       "tone": "b"
+      },
+      {
+       "id": "a2",
+       "track": "a",
+       "start": 25,
+       "end": 60,
+       "label": "blocked",
+       "tone": "a"
+      },
+      {
+       "id": "d1",
+       "track": "disk",
+       "start": 25,
+       "end": 60,
+       "label": "reading",
+       "tone": "neutral"
+      },
+      {
+       "id": "b1",
+       "track": "b",
+       "start": 25,
+       "end": 80,
+       "label": "running",
+       "tone": "c"
+      },
+      {
+       "id": "a3",
+       "track": "a",
+       "start": 60,
+       "end": 80,
+       "label": "ready",
+       "tone": "b"
+      },
+      {
+       "id": "a4",
+       "track": "a",
+       "start": 80,
+       "end": 100,
+       "label": "running",
+       "tone": "c"
+      },
+      {
+       "id": "b2",
+       "track": "b",
+       "start": 80,
+       "end": 100,
+       "label": "ready",
+       "tone": "b"
+      }
+     ],
+     "arrows": [
+      {
+       "id": "req",
+       "fromTrack": "a",
+       "toTrack": "disk",
+       "at": 25,
+       "label": "read()"
+      },
+      {
+       "id": "irq",
+       "fromTrack": "disk",
+       "toTrack": "a",
+       "at": 60,
+       "label": "data ready"
+      }
+     ],
+     "beats": [
+      {
+       "say": "A runs while B sits in the ready queue. Then A asks the disk for data.",
+       "until": 27,
+       "highlight": []
+      },
+      {
+       "say": "A is blocked, so B gets the CPU. The disk and B work at the same time.",
+       "until": 58,
+       "highlight": [
+        "b1"
+       ]
+      },
+      {
+       "say": "The data arrives, but B still has the CPU. A is ready, and still not running.",
+       "until": 78,
+       "highlight": [
+        "a3"
+       ]
+      },
+      {
+       "say": "B's slice ends and A finally runs again.",
+       "until": 100,
+       "highlight": [
+        "a4"
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "recap",
+     "alt": "Recap: ready means waiting for a CPU, blocked means waiting for an event, and waking goes to ready.",
+     "points": [
+      "Ready: waiting for a CPU",
+      "Blocked: waiting for an event",
+      "Waking up leads to ready, never straight to running"
+     ],
+     "beats": [
+      {
+       "say": "Ready waits for a CPU. Blocked waits for the world.",
+       "pointsShown": 2
+      },
+      {
+       "say": "And waking up only puts you back in line.",
+       "pointsShown": 3
+      }
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "When I/O completes, a blocked process becomes ready, not running.",
+     "origin": "source",
+     "evidence": [
+      {
+       "chunkId": "con-1",
+       "quote": "A process that waits for I/O is blocked. When the I/O completes it becomes ready, not running."
+      }
+     ]
+    }
+   ],
+   "deeper": {
+    "paragraphs": [
+     "Some schedulers do preempt the running process as soon as a higher priority one wakes. Even then the woken process passes through ready first. It simply does not stay there long."
+    ],
+    "evidence": [
+     {
+      "chunkId": "con-1",
+      "quote": "A process that waits for I/O is blocked. When the I/O completes it becomes ready, not running."
+     }
+    ]
+   },
+   "theme": "poster",
+   "timeline": {
+    "beatStarts": [
+     [
+      0
+     ],
+     [
+      5572,
+      11898,
+      17586,
+      23216
+     ],
+     [
+      28614,
+      33374,
+      38134,
+      43300
+     ],
+     [
+      46320,
+      49978
+     ]
+    ],
+    "totalMs": 53056
+   },
+   "questionIds": [
+    "q-states-1"
+   ],
+   "mathml": {}
+  },
+  {
+   "id": "races-core",
+   "conceptId": "races",
+   "role": "core",
+   "format": "misconception",
+   "title": "One plus one is one",
+   "scenes": [
+    {
+     "kind": "hook",
+     "alt": "Title card: two threads add one, and the counter goes up by one.",
+     "headline": "Two threads add one. The total goes up by one.",
+     "sub": "No crash, no warning, just a wrong number.",
+     "beats": [
+      {
+       "say": "Two threads each add one to a counter. Sometimes it only goes up by one, and nothing complains."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "alt": "The statement counter plus plus next to the three machine steps it becomes: load, add, store.",
+     "title": "counter++ is three steps",
+     "language": "asm",
+     "lines": [
+      "; counter++;",
+      "load   r1, counter",
+      "add    r1, r1, 1",
+      "store  counter, r1"
+     ],
+     "beats": [
+      {
+       "say": "It looks like one step in C. The machine does three.",
+       "highlight": [
+        1
+       ],
+       "vars": {}
+      },
+      {
+       "say": "Load the value into a register, add one there, then store it back.",
+       "highlight": [
+        2,
+        3,
+        4
+       ],
+       "vars": {}
+      }
+     ]
+    },
+    {
+     "kind": "timeline",
+     "alt": "Interleaving of two threads. Both load 5. Thread 1 stores 6, then thread 2 also stores 6, so one increment is lost.",
+     "title": "The unlucky order",
+     "tracks": [
+      {
+       "id": "t1",
+       "label": "Thread 1"
+      },
+      {
+       "id": "t2",
+       "label": "Thread 2"
+      }
+     ],
+     "spans": [
+      {
+       "id": "l1",
+       "track": "t1",
+       "start": 0,
+       "end": 16,
+       "label": "load 5",
+       "tone": "a"
+      },
+      {
+       "id": "l2",
+       "track": "t2",
+       "start": 18,
+       "end": 34,
+       "label": "load 5",
+       "tone": "a"
+      },
+      {
+       "id": "p1",
+       "track": "t1",
+       "start": 36,
+       "end": 50,
+       "label": "add, r1 = 6",
+       "tone": "neutral"
+      },
+      {
+       "id": "s1",
+       "track": "t1",
+       "start": 50,
+       "end": 64,
+       "label": "store 6",
+       "tone": "c"
+      },
+      {
+       "id": "p2",
+       "track": "t2",
+       "start": 66,
+       "end": 82,
+       "label": "add, r1 = 6",
+       "tone": "neutral"
+      },
+      {
+       "id": "s2",
+       "track": "t2",
+       "start": 82,
+       "end": 100,
+       "label": "store 6 again",
+       "tone": "b"
+      }
+     ],
+     "arrows": [],
+     "beats": [
+      {
+       "say": "Thread one loads five. Before it can store, thread two loads five as well.",
+       "until": 35,
+       "highlight": [
+        "l2"
+       ]
+      },
+      {
+       "say": "Thread one adds and stores six. So far so good.",
+       "until": 65,
+       "highlight": []
+      },
+      {
+       "say": "Thread two is still holding the old five. It also stores six, on top of the first one.",
+       "until": 100,
+       "highlight": [
+        "s2"
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "recap",
+     "alt": "Recap: an increment is three steps, a switch in between can lose one, and a lock keeps the steps together.",
+     "points": [
+      "counter++ is load, add, store",
+      "A switch in between loses an update",
+      "A lock keeps the three steps together"
+     ],
+     "beats": [
+      {
+       "say": "The fix is not to run faster. It is to make sure nobody else gets in between the load and the store.",
+       "pointsShown": 3
+      }
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "An increment is a load, an add and a store.",
+     "origin": "source",
+     "evidence": [
+      {
+       "chunkId": "con-2",
+       "quote": "An increment is a load, an add and a store. If another thread runs between the load and the store, an update can be lost."
+      }
+     ]
+    },
+    {
+     "text": "An interleaving between the load and the store can lose an update.",
+     "origin": "source",
+     "evidence": [
+      {
+       "chunkId": "con-2",
+       "quote": "An increment is a load, an add and a store. If another thread runs between the load and the store, an update can be lost."
+      }
+     ]
+    },
+    {
+     "text": "The starting value of 5 is our own example.",
+     "origin": "generated",
+     "evidence": []
+    }
+   ],
+   "deeper": {
+    "paragraphs": [
+     "The same bug can happen with one CPU, because a timer interrupt can land between the load and the store. More cores just make it easier to hit.",
+     "An atomic fetch-and-add makes the three steps indivisible in hardware. A mutex does the same job for longer critical sections."
+    ],
+    "evidence": [
+     {
+      "chunkId": "con-2",
+      "quote": "An increment is a load, an add and a store. If another thread runs between the load and the store, an update can be lost."
+     }
+    ]
+   },
+   "sim": {
+    "engine": "lock-interleaving",
+    "prompt": "Step the threads by hand and make them lose an update.",
+    "threads": 2,
+    "increments": 1
+   },
+   "theme": "nightboard",
+   "timeline": {
+    "beatStarts": [
+     [
+      0
+     ],
+     [
+      6210,
+      9926
+     ],
+     [
+      14454,
+      19446,
+      22872
+     ],
+     [
+      28560
+     ]
+    ],
+    "totalMs": 35060
+   },
+   "questionIds": [
+    "q-races-1",
+    "q-races-2"
+   ],
+   "mathml": {}
+  },
+  {
+   "id": "semaphores-core",
+   "conceptId": "semaphores",
+   "role": "core",
+   "format": "walkthrough",
+   "title": "A counter with a waiting room",
+   "scenes": [
+    {
+     "kind": "hook",
+     "alt": "Title card: a counter that can put you to sleep.",
+     "headline": "A number that can put threads to sleep",
+     "sub": "And wake them up again. That is the whole trick.",
+     "beats": [
+      {
+       "say": "A semaphore is an integer with manners. When it hits zero, you wait."
+      }
+     ]
+    },
+    {
+     "kind": "containers",
+     "alt": "Three threads use a semaphore with value 2. Two enter the pool. The third waits until one posts.",
+     "title": "Two connections, three threads",
+     "containers": [
+      {
+       "id": "ready",
+       "label": "Ready",
+       "layout": "queue"
+      },
+      {
+       "id": "wait",
+       "label": "Waiting on sem",
+       "layout": "queue"
+      },
+      {
+       "id": "pool",
+       "label": "Using a connection",
+       "layout": "set",
+       "capacity": 2
+      }
+     ],
+     "items": [
+      {
+       "id": "a",
+       "label": "Thread A",
+       "tone": "a"
+      },
+      {
+       "id": "b",
+       "label": "Thread B",
+       "tone": "b"
+      },
+      {
+       "id": "c",
+       "label": "Thread C",
+       "tone": "c"
+      }
+     ],
+     "beats": [
+      {
+       "say": "Two database connections, so the semaphore starts at two.",
+       "place": {
+        "ready": [
+         "a",
+         "b",
+         "c"
+        ]
+       },
+       "highlight": [],
+       "vars": {
+        "sem": "2"
+       }
+      },
+      {
+       "say": "A and B call wait. Each takes one, and the value drops to zero.",
+       "place": {
+        "ready": [
+         "c"
+        ],
+        "pool": [
+         "a",
+         "b"
+        ]
+       },
+       "highlight": [
+        "a",
+        "b"
+       ],
+       "vars": {
+        "sem": "0"
+       }
+      },
+      {
+       "say": "C calls wait and finds zero. It sleeps. It does not spin and burn CPU time.",
+       "place": {
+        "wait": [
+         "c"
+        ],
+        "pool": [
+         "a",
+         "b"
+        ]
+       },
+       "highlight": [
+        "c"
+       ],
+       "vars": {}
+      },
+      {
+       "say": "A calls post, and that wakes C, which takes the free connection.",
+       "place": {
+        "ready": [
+         "a"
+        ],
+        "pool": [
+         "c",
+         "b"
+        ]
+       },
+       "highlight": [
+        "c"
+       ],
+       "vars": {
+        "sem": "0"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "alt": "C code: sem_wait before using a connection and sem_post after.",
+     "title": "Wait, use, post",
+     "language": "c",
+     "lines": [
+      "sem_t pool;",
+      "sem_init(&pool, 0, 2);",
+      "",
+      "void *worker(void *arg) {",
+      "  sem_wait(&pool);",
+      "  use_connection();",
+      "  sem_post(&pool);",
+      "  return NULL;",
+      "}"
+     ],
+     "beats": [
+      {
+       "say": "The starting value is the number of things there are to share.",
+       "highlight": [
+        2
+       ],
+       "vars": {
+        "pool": "2"
+       }
+      },
+      {
+       "say": "Wait takes one or sleeps. Post gives it back and wakes a sleeper.",
+       "highlight": [
+        5,
+        7
+       ],
+       "vars": {
+        "pool": "1"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "recap",
+     "alt": "Recap: the value counts free resources, wait takes one or sleeps, post returns one and wakes a waiter.",
+     "points": [
+      "The value counts what is free",
+      "Wait takes one, or sleeps",
+      "Post gives one back and wakes a waiter"
+     ],
+     "beats": [
+      {
+       "say": "Count, sleep, wake. Start it at one and you have something very like a lock.",
+       "pointsShown": 3
+      }
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "sem_wait blocks while the value is zero.",
+     "origin": "source",
+     "evidence": [
+      {
+       "chunkId": "con-3",
+       "quote": "sem_wait blocks while the value is zero. sem_post adds one and wakes a waiting thread, if there is one."
+      }
+     ]
+    },
+    {
+     "text": "The connection pool is our own example.",
+     "origin": "generated",
+     "evidence": []
+    }
+   ],
+   "deeper": {
+    "paragraphs": [
+     "A semaphore started at one behaves like a mutex, with one difference: any thread may post, not only the one that waited. That makes semaphores good for signalling and mutexes good for ownership."
+    ],
+    "evidence": [
+     {
+      "chunkId": "con-3",
+      "quote": "sem_wait blocks while the value is zero. sem_post adds one and wakes a waiting thread, if there is one."
+     }
+    ]
+   },
+   "theme": "notebook",
+   "timeline": {
+    "beatStarts": [
+     [
+      0
+     ],
+     [
+      4644,
+      8650,
+      13004,
+      18054
+     ],
+     [
+      22466,
+      26762
+     ],
+     [
+      31232
+     ]
+    ],
+    "totalMs": 36340
+   },
+   "questionIds": [
+    "q-sem-1"
+   ],
+   "mathml": {}
+  },
+  {
+   "id": "binary-search-core",
+   "conceptId": "binary-search",
+   "role": "core",
+   "format": "walkthrough",
+   "title": "Throw half away, repeat",
+   "scenes": [
+    {
+     "kind": "hook",
+     "alt": "Title card: find one item in a million with twenty looks.",
+     "headline": "One in a million, in 20 looks",
+     "sub": "It only works if somebody sorted first.",
+     "beats": [
+      {
+       "say": "A million sorted values, and you can find any one of them in about twenty looks."
+      }
+     ]
+    },
+    {
+     "kind": "array",
+     "alt": "Binary search for 27 in 3 8 12 19 27 31 44 52. The middle is 19, then 31, then 27.",
+     "title": "Looking for 27",
+     "items": [
+      {
+       "id": "i0",
+       "label": "3"
+      },
+      {
+       "id": "i1",
+       "label": "8"
+      },
+      {
+       "id": "i2",
+       "label": "12"
+      },
+      {
+       "id": "i3",
+       "label": "19"
+      },
+      {
+       "id": "i4",
+       "label": "27"
+      },
+      {
+       "id": "i5",
+       "label": "31"
+      },
+      {
+       "id": "i6",
+       "label": "44"
+      },
+      {
+       "id": "i7",
+       "label": "52"
+      }
+     ],
+     "beats": [
+      {
+       "say": "Eight sorted values. Low and high mark the part that could still hold 27.",
+       "order": [
+        "i0",
+        "i1",
+        "i2",
+        "i3",
+        "i4",
+        "i5",
+        "i6",
+        "i7"
+       ],
+       "pointers": {
+        "lo": 0,
+        "hi": 7
+       },
+       "highlight": [],
+       "dim": []
+      },
+      {
+       "say": "Look at the middle: 19. Too small, so everything to its left is too small as well.",
+       "order": [
+        "i0",
+        "i1",
+        "i2",
+        "i3",
+        "i4",
+        "i5",
+        "i6",
+        "i7"
+       ],
+       "pointers": {
+        "lo": 0,
+        "mid": 3,
+        "hi": 7
+       },
+       "highlight": [
+        "i3"
+       ],
+       "dim": []
+      },
+      {
+       "say": "Low jumps past it. The new middle is 31, which is too big.",
+       "order": [
+        "i0",
+        "i1",
+        "i2",
+        "i3",
+        "i4",
+        "i5",
+        "i6",
+        "i7"
+       ],
+       "pointers": {
+        "lo": 4,
+        "mid": 5,
+        "hi": 7
+       },
+       "highlight": [
+        "i5"
+       ],
+       "dim": [
+        "i0",
+        "i1",
+        "i2",
+        "i3"
+       ]
+      },
+      {
+       "say": "One candidate is left, and it is 27. Three looks instead of five.",
+       "order": [
+        "i0",
+        "i1",
+        "i2",
+        "i3",
+        "i4",
+        "i5",
+        "i6",
+        "i7"
+       ],
+       "pointers": {
+        "lo": 4,
+        "mid": 4,
+        "hi": 4
+       },
+       "highlight": [
+        "i4"
+       ],
+       "dim": [
+        "i0",
+        "i1",
+        "i2",
+        "i3",
+        "i5",
+        "i6",
+        "i7"
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "chart",
+     "alt": "Line chart of worst-case looks against list size up to 64. Linear search rises to 64. Binary search reaches 7.",
+     "title": "Why halving wins",
+     "chart": "line",
+     "x": {
+      "label": "Items in the list",
+      "min": 0,
+      "max": 64,
+      "ticks": [
+       {
+        "at": 0,
+        "label": "0"
+       },
+       {
+        "at": 16,
+        "label": "16"
+       },
+       {
+        "at": 32,
+        "label": "32"
+       },
+       {
+        "at": 64,
+        "label": "64"
+       }
+      ]
+     },
+     "y": {
+      "label": "Looks in the worst case",
+      "min": 0,
+      "max": 64,
+      "ticks": [
+       {
+        "at": 0,
+        "label": "0"
+       },
+       {
+        "at": 32,
+        "label": "32"
+       },
+       {
+        "at": 64,
+        "label": "64"
+       }
+      ]
+     },
+     "series": [
+      {
+       "id": "linear",
+       "label": "One by one",
+       "tone": "b",
+       "points": [
+        [
+         1,
+         1
+        ],
+        [
+         64,
+         64
+        ]
+       ]
+      },
+      {
+       "id": "binary",
+       "label": "Binary search",
+       "tone": "a",
+       "points": [
+        [
+         1,
+         1
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         4,
+         3
+        ],
+        [
+         8,
+         4
+        ],
+        [
+         16,
+         5
+        ],
+        [
+         32,
+         6
+        ],
+        [
+         64,
+         7
+        ]
+       ]
+      }
+     ],
+     "beats": [
+      {
+       "say": "Checking one by one, 64 items can take 64 looks.",
+       "show": [
+        "linear"
+       ],
+       "highlight": [],
+       "marker": {
+        "x": 64,
+        "y": 64,
+        "label": "64 looks"
+       }
+      },
+      {
+       "say": "Binary search takes at most seven. Double the list and it takes one more.",
+       "show": [
+        "binary"
+       ],
+       "highlight": [
+        "binary"
+       ],
+       "marker": {
+        "x": 64,
+        "y": 7,
+        "label": "7 looks"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "recap",
+     "alt": "Recap: the list must be sorted, each look halves the range, and doubling the list costs one more look.",
+     "points": [
+      "Sorted input, or no deal",
+      "Each look halves the range",
+      "Twice the list, one more look"
+     ],
+     "beats": [
+      {
+       "say": "Sorted input is the entry fee. After that, halving does the work.",
+       "pointsShown": 3
+      }
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "Each comparison discards half of the remaining range.",
+     "origin": "source",
+     "evidence": [
+      {
+       "chunkId": "alg-1",
+       "quote": "Each comparison with the middle element discards half of the remaining range, so n elements need about log2 n steps."
+      }
+     ]
+    },
+    {
+     "text": "The eight values are our own example.",
+     "origin": "generated",
+     "evidence": []
+    }
+   ],
+   "deeper": {
+    "paragraphs": [
+     "In C, (lo + hi) / 2 can overflow when both are large. Writing lo + (hi - lo) / 2 gives the same middle without the overflow.",
+     "The worst case for n items is floor(log2 n) + 1 looks: 7 for 64 items and 20 for a million."
+    ],
+    "evidence": [
+     {
+      "chunkId": "alg-1",
+      "quote": "Each comparison with the middle element discards half of the remaining range, so n elements need about log2 n steps."
+     }
+    ]
+   },
+   "sim": {
+    "engine": "binary-search",
+    "prompt": "You are the algorithm. Pick the element binary search would check next.",
+    "values": [
+     4,
+     9,
+     13,
+     21,
+     28,
+     33,
+     40,
+     57,
+     62,
+     75
+    ]
+   },
+   "theme": "poster",
+   "timeline": {
+    "beatStarts": [
+     [
+      0
+     ],
+     [
+      5340,
+      10274,
+      15730,
+      19794
+     ],
+     [
+      24264,
+      27748
+     ],
+     [
+      32682
+     ]
+    ],
+    "totalMs": 37152
+   },
+   "questionIds": [
+    "q-binary-1"
+   ],
+   "mathml": {}
+  },
+  {
+   "id": "gradient-descent-core",
+   "conceptId": "gradient-descent",
+   "role": "core",
+   "format": "explainer",
+   "title": "Walking downhill blind",
+   "scenes": [
+    {
+     "kind": "hook",
+     "alt": "Title card: find the bottom of a valley without seeing it.",
+     "headline": "Find the bottom without seeing the valley",
+     "sub": "All you get is the slope under your feet.",
+     "beats": [
+      {
+       "say": "You cannot see the valley. You can only feel which way the ground tilts. That is enough."
+      }
+     ]
+    },
+    {
+     "kind": "chart",
+     "alt": "The curve w squared. A marker starts at w equals 3 and steps down to 1.8, 1.08 and close to zero.",
+     "title": "Follow the slope down",
+     "chart": "line",
+     "x": {
+      "label": "Weight w",
+      "min": -3.5,
+      "max": 3.5,
+      "ticks": [
+       {
+        "at": -3,
+        "label": "-3"
+       },
+       {
+        "at": 0,
+        "label": "0"
+       },
+       {
+        "at": 3,
+        "label": "3"
+       }
+      ]
+     },
+     "y": {
+      "label": "Loss, w squared",
+      "min": 0,
+      "max": 12,
+      "ticks": [
+       {
+        "at": 0,
+        "label": "0"
+       },
+       {
+        "at": 5,
+        "label": "5"
+       },
+       {
+        "at": 10,
+        "label": "10"
+       }
+      ]
+     },
+     "series": [
+      {
+       "id": "loss",
+       "label": "Loss",
+       "tone": "a",
+       "points": [
+        [
+         -3.4,
+         11.56
+        ],
+        [
+         -3.23,
+         10.433
+        ],
+        [
+         -3.06,
+         9.364
+        ],
+        [
+         -2.89,
+         8.352
+        ],
+        [
+         -2.72,
+         7.398
+        ],
+        [
+         -2.55,
+         6.502
+        ],
+        [
+         -2.38,
+         5.664
+        ],
+        [
+         -2.21,
+         4.884
+        ],
+        [
+         -2.04,
+         4.162
+        ],
+        [
+         -1.87,
+         3.497
+        ],
+        [
+         -1.7,
+         2.89
+        ],
+        [
+         -1.53,
+         2.341
+        ],
+        [
+         -1.36,
+         1.85
+        ],
+        [
+         -1.19,
+         1.416
+        ],
+        [
+         -1.02,
+         1.04
+        ],
+        [
+         -0.85,
+         0.722
+        ],
+        [
+         -0.68,
+         0.462
+        ],
+        [
+         -0.51,
+         0.26
+        ],
+        [
+         -0.34,
+         0.116
+        ],
+        [
+         -0.17,
+         0.029
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0.17,
+         0.029
+        ],
+        [
+         0.34,
+         0.116
+        ],
+        [
+         0.51,
+         0.26
+        ],
+        [
+         0.68,
+         0.462
+        ],
+        [
+         0.85,
+         0.722
+        ],
+        [
+         1.02,
+         1.04
+        ],
+        [
+         1.19,
+         1.416
+        ],
+        [
+         1.36,
+         1.85
+        ],
+        [
+         1.53,
+         2.341
+        ],
+        [
+         1.7,
+         2.89
+        ],
+        [
+         1.87,
+         3.497
+        ],
+        [
+         2.04,
+         4.162
+        ],
+        [
+         2.21,
+         4.884
+        ],
+        [
+         2.38,
+         5.664
+        ],
+        [
+         2.55,
+         6.502
+        ],
+        [
+         2.72,
+         7.398
+        ],
+        [
+         2.89,
+         8.352
+        ],
+        [
+         3.06,
+         9.364
+        ],
+        [
+         3.23,
+         10.433
+        ],
+        [
+         3.4,
+         11.56
+        ]
+       ]
+      }
+     ],
+     "beats": [
+      {
+       "say": "Start at w equals three. The loss is nine, and the ground slopes up to the right.",
+       "show": [
+        "loss"
+       ],
+       "highlight": [],
+       "marker": {
+        "x": 3,
+        "y": 9,
+        "label": "start: w = 3"
+       }
+      },
+      {
+       "say": "Step the other way. The slope is steep, so the step is big.",
+       "show": [],
+       "highlight": [],
+       "marker": {
+        "x": 1.8,
+        "y": 3.24,
+        "label": "w = 1.8"
+       }
+      },
+      {
+       "say": "Nearer the bottom the slope flattens, and the steps shrink on their own.",
+       "show": [],
+       "highlight": [],
+       "marker": {
+        "x": 1.08,
+        "y": 1.17,
+        "label": "w = 1.08"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "equation",
+     "alt": "The update rule. New w is w minus eta times the gradient 2w. With eta 0.2 and w 3 the new w is 1.8.",
+     "title": "The step, in symbols",
+     "beats": [
+      {
+       "say": "The gradient of w squared is two w.",
+       "latex": "f(w) = w^2 \\quad\\Rightarrow\\quad f'(w) = 2w",
+       "note": "slope at w"
+      },
+      {
+       "say": "Subtract the gradient, scaled by a learning rate called eta.",
+       "latex": "w \\leftarrow w - \\eta \\, f'(w)",
+       "note": "minus means downhill"
+      },
+      {
+       "say": "With a rate of 0.2, three becomes 1.8.",
+       "latex": "3 - 0.2 \\cdot 6 = 1.8",
+       "note": "one step"
+      }
+     ]
+    },
+    {
+     "kind": "graph",
+     "alt": "Training loop: predict, measure the loss, compute the gradient, update the weights, and repeat until the loss stops falling.",
+     "title": "Now do it a million times",
+     "nodes": [
+      {
+       "id": "predict",
+       "label": "Predict",
+       "shape": "box",
+       "tone": "a",
+       "col": 0,
+       "row": 0
+      },
+      {
+       "id": "loss",
+       "label": "Measure loss",
+       "shape": "box",
+       "tone": "b",
+       "col": 2,
+       "row": 0
+      },
+      {
+       "id": "grad",
+       "label": "Get gradient",
+       "shape": "box",
+       "tone": "neutral",
+       "col": 2,
+       "row": 1
+      },
+      {
+       "id": "update",
+       "label": "Update weights",
+       "shape": "box",
+       "tone": "c",
+       "col": 0,
+       "row": 1
+      },
+      {
+       "id": "stop",
+       "label": "Stop",
+       "sub": "loss is flat",
+       "shape": "round",
+       "tone": "neutral",
+       "col": 1,
+       "row": 2
+      }
+     ],
+     "edges": [
+      {
+       "id": "g1",
+       "from": "predict",
+       "to": "loss",
+       "dashed": false
+      },
+      {
+       "id": "g2",
+       "from": "loss",
+       "to": "grad",
+       "dashed": false
+      },
+      {
+       "id": "g3",
+       "from": "grad",
+       "to": "update",
+       "dashed": false
+      },
+      {
+       "id": "g4",
+       "from": "update",
+       "to": "predict",
+       "label": "repeat",
+       "dashed": false
+      },
+      {
+       "id": "g5",
+       "from": "grad",
+       "to": "stop",
+       "dashed": true
+      }
+     ],
+     "beats": [
+      {
+       "say": "Predict, measure, get the gradient, update. Then go around again.",
+       "show": [
+        "predict",
+        "loss",
+        "grad",
+        "update",
+        "g1",
+        "g2",
+        "g3",
+        "g4"
+       ],
+       "hide": [],
+       "highlight": [],
+       "flow": [
+        "g1",
+        "g2",
+        "g3",
+        "g4"
+       ],
+       "relabel": {}
+      },
+      {
+       "say": "Stop when the loss stops falling, or when the budget does.",
+       "show": [
+        "stop",
+        "g5"
+       ],
+       "hide": [],
+       "highlight": [
+        "stop"
+       ],
+       "flow": [],
+       "relabel": {}
+      }
+     ]
+    },
+    {
+     "kind": "recap",
+     "alt": "Recap: the gradient points uphill so step the other way, and the learning rate sets the step size.",
+     "points": [
+      "The gradient points uphill, so go the other way",
+      "The learning rate sets the step size",
+      "Too big a rate jumps over the bottom"
+     ],
+     "beats": [
+      {
+       "say": "Go against the gradient, and pick a step you can live with.",
+       "pointsShown": 3
+      }
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "Subtract the learning rate times the gradient.",
+     "origin": "source",
+     "evidence": [
+      {
+       "chunkId": "alg-2",
+       "quote": "Move against the gradient: w becomes w minus the learning rate times the gradient. Too large a rate overshoots the minimum."
+      }
+     ]
+    },
+    {
+     "text": "Too large a rate overshoots the minimum.",
+     "origin": "source",
+     "evidence": [
+      {
+       "chunkId": "alg-2",
+       "quote": "Move against the gradient: w becomes w minus the learning rate times the gradient. Too large a rate overshoots the minimum."
+      }
+     ]
+    },
+    {
+     "text": "The curve w squared and the rate 0.2 are our own example.",
+     "origin": "generated",
+     "evidence": []
+    }
+   ],
+   "deeper": {
+    "paragraphs": [
+     "For f(w) = w^2 each step multiplies w by (1 - 2 * rate). Below 0.5 it shrinks smoothly, between 0.5 and 1 it jumps from side to side while shrinking, and above 1 it blows up.",
+     "Real losses have many dimensions and many valleys, but the update rule is the same one, applied to every weight at once."
+    ],
+    "evidence": [
+     {
+      "chunkId": "alg-2",
+      "quote": "Move against the gradient: w becomes w minus the learning rate times the gradient. Too large a rate overshoots the minimum."
+     }
+    ]
+   },
+   "sim": {
+    "engine": "gradient-descent",
+    "prompt": "Choose a learning rate and step toward the minimum. Then try to break it.",
+    "start": 3,
+    "rate": 0.2
+   },
+   "theme": "nightboard",
+   "timeline": {
+    "beatStarts": [
+     [
+      0
+     ],
+     [
+      5804,
+      11202,
+      15324
+     ],
+     [
+      20200,
+      22930,
+      27110
+     ],
+     [
+      30014,
+      34484
+     ],
+     [
+      38548
+     ]
+    ],
+    "totalMs": 42670
+   },
+   "questionIds": [
+    "q-gradient-1"
+   ],
+   "mathml": {
+    "2": [
+     "<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mi>f</mi><mo stretchy=\"false\">(</mo><mi>w</mi><mo stretchy=\"false\">)</mo><mo>=</mo><msup><mi>w</mi><mn>2</mn></msup><mspace width=\"1em\"/><mo>⇒</mo><mspace width=\"1em\"/><msup><mi>f</mi><mo mathvariant=\"normal\" lspace=\"0em\" rspace=\"0em\">′</mo></msup><mo stretchy=\"false\">(</mo><mi>w</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mn>2</mn><mi>w</mi></mrow><annotation encoding=\"application/x-tex\">f(w) = w^2 \\quad\\Rightarrow\\quad f&#x27;(w) = 2w</annotation></semantics></math></span>",
+     "<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mi>w</mi><mo>←</mo><mi>w</mi><mo>−</mo><mi>η</mi><mtext> </mtext><msup><mi>f</mi><mo mathvariant=\"normal\" lspace=\"0em\" rspace=\"0em\">′</mo></msup><mo stretchy=\"false\">(</mo><mi>w</mi><mo stretchy=\"false\">)</mo></mrow><annotation encoding=\"application/x-tex\">w \\leftarrow w - \\eta \\, f&#x27;(w)</annotation></semantics></math></span>",
+     "<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mn>3</mn><mo>−</mo><mn>0.2</mn><mo>⋅</mo><mn>6</mn><mo>=</mo><mn>1.8</mn></mrow><annotation encoding=\"application/x-tex\">3 - 0.2 \\cdot 6 = 1.8</annotation></semantics></math></span>"
+    ]
+   }
+  },
+  {
+   "id": "races-again",
+   "conceptId": "races",
+   "role": "remedial",
+   "format": "code-trace",
+   "title": "Follow the registers",
+   "scenes": [
+    {
+     "kind": "hook",
+     "alt": "Title card: watch the registers, not the variable.",
+     "headline": "Watch the registers, not the counter",
+     "sub": "The stale copy is where the bug hides.",
+     "beats": [
+      {
+       "say": "Let us try that again, but this time keep an eye on what each thread is holding."
+      }
+     ]
+    },
+    {
+     "kind": "grid",
+     "alt": "Trace table with columns thread 1 register, thread 2 register and counter. Both registers hold 5, both become 6, and the counter ends at 6.",
+     "title": "Who holds what",
+     "columns": [
+      "T1 register",
+      "T2 register",
+      "counter"
+     ],
+     "rows": [
+      {
+       "header": "Start",
+       "cells": [
+        "",
+        "",
+        "5"
+       ]
+      },
+      {
+       "header": "T1 load",
+       "cells": [
+        "5",
+        "",
+        "5"
+       ]
+      },
+      {
+       "header": "T2 load",
+       "cells": [
+        "",
+        "",
+        ""
+       ]
+      },
+      {
+       "header": "T1 store",
+       "cells": [
+        "",
+        "",
+        ""
+       ]
+      },
+      {
+       "header": "T2 store",
+       "cells": [
+        "",
+        "",
+        ""
+       ]
+      }
+     ],
+     "beats": [
+      {
+       "say": "The counter is five. Thread one copies it into its register.",
+       "highlight": [
+        {
+         "row": 1,
+         "col": 0
+        }
+       ],
+       "set": []
+      },
+      {
+       "say": "Thread two copies it too. Now there are two private fives.",
+       "highlight": [
+        {
+         "row": 2,
+         "col": 1
+        }
+       ],
+       "set": [
+        {
+         "row": 2,
+         "col": 0,
+         "value": "5"
+        },
+        {
+         "row": 2,
+         "col": 1,
+         "value": "5"
+        },
+        {
+         "row": 2,
+         "col": 2,
+         "value": "5"
+        }
+       ]
+      },
+      {
+       "say": "Thread one adds and stores six. Thread two's copy does not change.",
+       "highlight": [
+        {
+         "row": 3,
+         "col": 1
+        }
+       ],
+       "set": [
+        {
+         "row": 3,
+         "col": 0,
+         "value": "6"
+        },
+        {
+         "row": 3,
+         "col": 1,
+         "value": "5"
+        },
+        {
+         "row": 3,
+         "col": 2,
+         "value": "6"
+        }
+       ]
+      },
+      {
+       "say": "Thread two turns its stale five into six and stores that. Two increments, and the counter moved once.",
+       "highlight": [
+        {
+         "row": 4,
+         "col": 2
+        }
+       ],
+       "set": [
+        {
+         "row": 4,
+         "col": 0,
+         "value": "6"
+        },
+        {
+         "row": 4,
+         "col": 1,
+         "value": "6"
+        },
+        {
+         "row": 4,
+         "col": 2,
+         "value": "6"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "recap",
+     "alt": "Recap: registers are private, and a stale copy overwrites newer work.",
+     "points": [
+      "Registers are private to each thread",
+      "A stale copy overwrites newer work"
+     ],
+     "beats": [
+      {
+       "say": "The counter was never the problem. The stale copy was.",
+       "pointsShown": 2
+      }
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "text": "If another thread runs between the load and the store, an update can be lost.",
+     "origin": "source",
+     "evidence": [
+      {
+       "chunkId": "con-2",
+       "quote": "An increment is a load, an add and a store. If another thread runs between the load and the store, an update can be lost."
+      }
+     ]
+    }
+   ],
+   "deeper": {
+    "paragraphs": [
+     "Writing the trace as a table is a good exam habit: one row per step, one column per place a value can live."
+    ],
+    "evidence": [
+     {
+      "chunkId": "con-2",
+      "quote": "An increment is a load, an add and a store. If another thread runs between the load and the store, an update can be lost."
+     }
+    ]
+   },
+   "sim": {
+    "engine": "lock-interleaving",
+    "prompt": "Lose an update on purpose, then stop it with a lock.",
+    "threads": 2,
+    "increments": 2
+   },
+   "theme": "notebook",
+   "timeline": {
+    "beatStarts": [
+     [
+      0
+     ],
+     [
+      5340,
+      9520,
+      13584,
+      18112
+     ],
+     [
+      24670
+     ]
+    ],
+    "totalMs": 28502
+   },
+   "questionIds": [
+    "q-races-1",
+    "q-races-2"
+   ],
+   "mathml": {}
+  }
+ ],
+ "questions": [
+  {
+   "id": "q-paging-1",
+   "conceptId": "paging",
+   "prompt": "Which part of a virtual address is copied into the physical address without being translated?",
+   "rationale": "Translation only replaces the page number with a frame number. A page and a frame have the same size, so a byte keeps its position inside.",
+   "evidence": [
+    {
+     "chunkId": "mem-1",
+     "quote": "The page table maps each virtual page number to a physical frame number. The offset within the page is copied unchanged."
+    }
+   ],
+   "difficulty": 1,
+   "type": "mcq",
+   "choices": [
+    {
+     "id": "offset",
+     "text": "The page offset"
+    },
+    {
+     "id": "vpn",
+     "text": "The page number",
+     "misconception": "You may be thinking that the page number is kept. It is the part that gets swapped for a frame number."
+    },
+    {
+     "id": "valid",
+     "text": "The valid bit",
+     "misconception": "The valid bit is in the page table entry. It is not part of the address at all."
+    }
+   ],
+   "answer": "offset"
+  },
+  {
+   "id": "q-paging-2",
+   "conceptId": "paging",
+   "prompt": "Pages are 256 bytes. Page 2 is in frame 5. What is the physical address of virtual address 0x210, in decimal?",
+   "rationale": "0x210 is page 2, offset 0x10. Frame 5 starts at 5 * 256 = 1280, and 1280 + 16 = 1296.",
+   "evidence": [
+    {
+     "chunkId": "mem-1",
+     "quote": "The page table maps each virtual page number to a physical frame number. The offset within the page is copied unchanged."
+    }
+   ],
+   "difficulty": 2,
+   "type": "numeric",
+   "answer": 1296,
+   "tolerance": 0
+  },
+  {
+   "id": "q-paging-3",
+   "conceptId": "paging",
+   "prompt": "Put the steps of handling a page fault in order.",
+   "rationale": "The entry can only be marked valid once the data is in the frame, and the instruction can only succeed after that.",
+   "evidence": [
+    {
+     "chunkId": "mem-1",
+     "quote": "The page table maps each virtual page number to a physical frame number. The offset within the page is copied unchanged."
+    }
+   ],
+   "difficulty": 2,
+   "type": "order",
+   "items": [
+    {
+     "id": "retry",
+     "text": "The instruction runs again"
+    },
+    {
+     "id": "trap",
+     "text": "The CPU traps to the operating system"
+    },
+    {
+     "id": "load",
+     "text": "The page is read into a free frame"
+    },
+    {
+     "id": "update",
+     "text": "The page table entry is marked valid"
+    }
+   ],
+   "answer": [
+    "trap",
+    "load",
+    "update",
+    "retry"
+   ]
+  },
+  {
+   "id": "q-tlb-1",
+   "conceptId": "tlb",
+   "prompt": "A TLB miss always means a page fault.",
+   "rationale": "A miss only means the translation is not cached. The page table is checked next, and the entry there is usually valid.",
+   "evidence": [
+    {
+     "chunkId": "mem-2",
+     "quote": "The TLB is a small cache of recent translations. A hit avoids the extra memory access for the page table."
+    }
+   ],
+   "difficulty": 1,
+   "type": "truefalse",
+   "answer": false
+  },
+  {
+   "id": "q-free-1",
+   "conceptId": "free-lists",
+   "prompt": "The free list holds blocks of 40, 24 and 32 bytes, in that order. Which one does best fit choose for a request of 30 bytes?",
+   "rationale": "32 is the smallest block that is still at least 30 bytes, so it leaves the least over.",
+   "evidence": [
+    {
+     "chunkId": "mem-3",
+     "quote": "First fit takes the first free block that is large enough. Best fit takes the smallest free block that is large enough."
+    }
+   ],
+   "difficulty": 1,
+   "type": "mcq",
+   "choices": [
+    {
+     "id": "b40",
+     "text": "40 bytes",
+     "misconception": "That is what first fit would do: take the first block that is large enough."
+    },
+    {
+     "id": "b24",
+     "text": "24 bytes",
+     "misconception": "24 is the closest number, but the block is too small to hold 30 bytes."
+    },
+    {
+     "id": "b32",
+     "text": "32 bytes"
+    }
+   ],
+   "answer": "b32"
+  },
+  {
+   "id": "q-stack-1",
+   "conceptId": "call-stack",
+   "prompt": "What does this program print?",
+   "code": "void f(int n) {\n  if (n == 0) return;\n  f(n - 1);\n  printf(\"%d \", n);\n}\n\nint main(void) {\n  f(3);\n}",
+   "rationale": "Each call prints only after the deeper call returns, so the innermost frame, n = 1, prints first.",
+   "evidence": [
+    {
+     "chunkId": "mem-4",
+     "quote": "Each call pushes a new frame holding its own arguments and local variables. Returning pops that frame."
+    }
+   ],
+   "difficulty": 2,
+   "type": "output",
+   "answer": "1 2 3"
+  },
+  {
+   "id": "q-states-1",
+   "conceptId": "process-states",
+   "prompt": "Match each event with what happens to the process.",
+   "rationale": "Only an event the process waits for moves it out of blocked, and it always goes to ready first.",
+   "evidence": [
+    {
+     "chunkId": "con-1",
+     "quote": "A process that waits for I/O is blocked. When the I/O completes it becomes ready, not running."
+    }
+   ],
+   "difficulty": 1,
+   "type": "match",
+   "pairs": [
+    {
+     "id": "timer",
+     "left": "Its time slice ends",
+     "right": "Running to ready"
+    },
+    {
+     "id": "read",
+     "left": "It calls read() on a slow disk",
+     "right": "Running to blocked"
+    },
+    {
+     "id": "data",
+     "left": "The disk data arrives",
+     "right": "Blocked to ready"
+    }
+   ]
+  },
+  {
+   "id": "q-races-1",
+   "conceptId": "races",
+   "prompt": "Two threads each run counter++ once, starting from 0, with no lock. Which final values are possible?",
+   "rationale": "If one thread finishes first, the result is 2. If both load 0 before either stores, both write 1.",
+   "evidence": [
+    {
+     "chunkId": "con-2",
+     "quote": "An increment is a load, an add and a store. If another thread runs between the load and the store, an update can be lost."
+    }
+   ],
+   "difficulty": 2,
+   "type": "mcq",
+   "choices": [
+    {
+     "id": "only2",
+     "text": "Only 2",
+     "misconception": "You may be treating counter++ as a single step. It is a load, an add and a store."
+    },
+    {
+     "id": "both",
+     "text": "1 or 2"
+    },
+    {
+     "id": "zero",
+     "text": "0, 1 or 2",
+     "misconception": "Each thread stores a value that is at least 1, so 0 cannot be the last value written."
+    }
+   ],
+   "answer": "both"
+  },
+  {
+   "id": "q-races-2",
+   "conceptId": "races",
+   "prompt": "Which of these would prevent the lost update? Choose all that apply.",
+   "rationale": "Both make the load, add and store happen as one unit, so no other thread can get in between.",
+   "evidence": [
+    {
+     "chunkId": "con-2",
+     "quote": "An increment is a load, an add and a store. If another thread runs between the load and the store, an update can be lost."
+    }
+   ],
+   "difficulty": 2,
+   "type": "multi",
+   "choices": [
+    {
+     "id": "mutex",
+     "text": "Holding a mutex around the increment"
+    },
+    {
+     "id": "atomic",
+     "text": "Using an atomic fetch-and-add"
+    },
+    {
+     "id": "faster",
+     "text": "Using a faster CPU",
+     "misconception": "Speed changes how often the bad order happens, not whether it can."
+    },
+    {
+     "id": "local",
+     "text": "Copying the counter to a local variable first",
+     "misconception": "That is what the register already does. The copy going stale is the bug."
+    }
+   ],
+   "answers": [
+    "mutex",
+    "atomic"
+   ]
+  },
+  {
+   "id": "q-sem-1",
+   "conceptId": "semaphores",
+   "prompt": "A semaphore starts at 3. Five threads call sem_wait and nobody posts. How many threads are asleep?",
+   "rationale": "Three waits succeed and take the value to zero. The other two find zero and block.",
+   "evidence": [
+    {
+     "chunkId": "con-3",
+     "quote": "sem_wait blocks while the value is zero. sem_post adds one and wakes a waiting thread, if there is one."
+    }
+   ],
+   "difficulty": 2,
+   "type": "numeric",
+   "answer": 2,
+   "tolerance": 0,
+   "unit": "threads"
+  },
+  {
+   "id": "q-binary-1",
+   "conceptId": "binary-search",
+   "prompt": "In the worst case, how many elements does binary search look at in a sorted list of 32?",
+   "rationale": "The range goes 32, 16, 8, 4, 2, 1. That is floor(log2 32) + 1 = 6 looks.",
+   "evidence": [
+    {
+     "chunkId": "alg-1",
+     "quote": "Each comparison with the middle element discards half of the remaining range, so n elements need about log2 n steps."
+    }
+   ],
+   "difficulty": 2,
+   "type": "numeric",
+   "answer": 6,
+   "tolerance": 0,
+   "unit": "looks"
+  },
+  {
+   "id": "q-gradient-1",
+   "conceptId": "gradient-descent",
+   "prompt": "On f(w) = w^2 the loss grows with every step. What is the most likely cause?",
+   "rationale": "Each step overshoots the bottom and lands higher on the other side, so the next gradient is even larger.",
+   "evidence": [
+    {
+     "chunkId": "alg-2",
+     "quote": "Move against the gradient: w becomes w minus the learning rate times the gradient. Too large a rate overshoots the minimum."
+    }
+   ],
+   "difficulty": 1,
+   "type": "mcq",
+   "choices": [
+    {
+     "id": "big",
+     "text": "The learning rate is too large"
+    },
+    {
+     "id": "small",
+     "text": "The learning rate is too small",
+     "misconception": "A small rate is slow, but every step still goes downhill."
+    },
+    {
+     "id": "min",
+     "text": "It has reached the minimum",
+     "misconception": "At the minimum the gradient is zero, so w would stop moving."
+    }
+   ],
+   "answer": "big"
+  }
+ ],
+ "sources": [
+  {
+   "chunkId": "mem-1",
+   "docTitle": "Memory notes",
+   "locator": "Page 2, Paging"
+  },
+  {
+   "chunkId": "mem-2",
+   "docTitle": "Memory notes",
+   "locator": "Page 5, The TLB"
+  },
+  {
+   "chunkId": "mem-3",
+   "docTitle": "Memory notes",
+   "locator": "Page 8, Free lists"
+  },
+  {
+   "chunkId": "mem-4",
+   "docTitle": "Memory notes",
+   "locator": "Page 11, Stack frames"
+  },
+  {
+   "chunkId": "con-1",
+   "docTitle": "Concurrency notes",
+   "locator": "Page 1, Process states"
+  },
+  {
+   "chunkId": "con-2",
+   "docTitle": "Concurrency notes",
+   "locator": "Page 4, Races"
+  },
+  {
+   "chunkId": "con-3",
+   "docTitle": "Concurrency notes",
+   "locator": "Page 7, Semaphores"
+  },
+  {
+   "chunkId": "alg-1",
+   "docTitle": "Methods notes",
+   "locator": "Page 1, Binary search"
+  },
+  {
+   "chunkId": "alg-2",
+   "docTitle": "Methods notes",
+   "locator": "Page 6, Gradient descent"
+  }
+ ],
+ "coverage": {
+  "objectives": 11,
+  "supported": 9,
+  "taught": 9,
+  "practiced": 9,
+  "missing": [
+   "o-deadlock",
+   "o-replacement"
+  ]
+ }
+}
