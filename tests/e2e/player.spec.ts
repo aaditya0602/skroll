@@ -172,6 +172,18 @@ test("progress survives a reload, moves by export and can be erased", async ({ p
   await expect(page.locator(".counts b").nth(1)).toHaveText("1");
 });
 
+test("double speed works on a lesson without sound", async ({ page }) => {
+  await openHome(page);
+  await page.getByRole("button", { name: /Continue/ }).click();
+  await now(page).getByRole("button", { name: "Double speed" }).click();
+  const at = () => now(page).locator(".scrub").evaluate((el) => [...el.querySelectorAll("b")].reduce((n, b, i) => n + Number(/scaleX\(([\d.]+)/.exec(b.getAttribute("style")!)![1]) * Number(el.children[i]!.getAttribute("style")!.match(/flex-grow: ([\d.]+)/)![1]), 0));
+  const a = await at(), from = Date.now();
+  await page.waitForTimeout(1500);
+  const ratio = ((await at()) - a) / (Date.now() - from);
+  expect(ratio).toBeGreaterThan(1.6);
+  expect(ratio).toBeLessThan(2.4);
+});
+
 test("reduced motion jumps between steps", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openHome(page);

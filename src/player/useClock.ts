@@ -4,12 +4,13 @@ import { audio } from "./sound.ts";
 export interface Clock { t: number; playing: boolean; ended: boolean; hasAudio: boolean; play(): void; pause(): void; seek(ms: number): void }
 
 /** The reel's single clock: the audio's own time when it plays, frame time otherwise. */
-export function useClock(total: number, active: boolean, src: string | null, muted: boolean, onEnd: () => void): Clock {
+export function useClock(total: number, active: boolean, src: string | null, muted: boolean, rate: number, onEnd: () => void): Clock {
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [broken, setBroken] = useState(false);
-  const now = useRef(0), end = useRef(onEnd);
+  const now = useRef(0), end = useRef(onEnd), speed = useRef(rate);
   end.current = onEnd;
+  speed.current = rate; // read every frame, so changing it does not interrupt playback
   const live = active && !!src && !broken && !!audio;
 
   const seek = useCallback((ms: number) => {
@@ -29,6 +30,8 @@ export function useClock(total: number, active: boolean, src: string | null, mut
   }, [live, src]);
 
   useEffect(() => { if (audio) audio.muted = muted; }, [muted, live]);
+  // Loading a new file resets playbackRate to the default one, so set both.
+  useEffect(() => { if (audio) audio.defaultPlaybackRate = audio.playbackRate = rate; }, [rate, live, src]);
   useEffect(() => { if (!active) setPlaying(false); }, [active]);
 
   useEffect(() => {
@@ -42,9 +45,9 @@ export function useClock(total: number, active: boolean, src: string | null, mut
         // currentTime moves in steps; run on between them so motion stays smooth.
         const audioNow = audio!.currentTime * 1000;
         if (audioNow !== heard) { heard = audioNow; heardAt = at; }
-        const smooth = audio!.paused ? audioNow : audioNow + Math.min(120, at - heardAt);
-        now.current = audio!.ended ? total : Math.abs(smooth - now.current) < 60 ? Math.max(now.current, smooth) : smooth;
-      } else now.current += dt;
+        const smooth = audio!.paused ? audioNow : audioNow + Math.min(120, at - heardAt) * speed.current;
+        now.current = audio!.ended ? total : Math.abs(smooth - now.current) < 60 * speed.current ? Math.max(now.current, smooth) : smooth;
+      } else now.current += dt * speed.current;
       if (now.current >= total - 1) {
         now.current = total;
         setT(total);

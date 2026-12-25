@@ -16,7 +16,7 @@ import { useMedia } from "./ui/hooks.ts";
 
 const SETTINGS = "skroll:settings";
 const readSettings = (): Settings => {
-  const base: Settings = { captionScale: 1, muted: false, reduced: null };
+  const base: Settings = { captionScale: 1, muted: false, fast: false, reduced: null };
   try { return { ...base, ...JSON.parse(localStorage.getItem(SETTINGS) ?? "{}") }; } catch { return base; }
 };
 

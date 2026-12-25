@@ -28,7 +28,7 @@ export function ReelView({ reel, why, look, active, autoplay, w, h, nextLabel, o
     return () => { on = false; };
   }, [active, reel]);
 
-  const clock = useClock(reel.timeline.totalMs, active, src, app.settings.muted, () => {
+  const clock = useClock(reel.timeline.totalMs, active, src, app.settings.muted, app.settings.fast ? 2 : 1, () => {
     if (!finished.current) app.record("reel-finish", about);
     finished.current = true;
   });
@@ -86,6 +86,7 @@ export function ReelView({ reel, why, look, active, autoplay, w, h, nextLabel, o
         <button className="icon-btn" onClick={() => app.set({ muted: !app.settings.muted })} aria-label={app.settings.muted ? "Turn sound on" : "Turn sound off"} disabled={!reel.audio} title={reel.audio ? undefined : "This lesson has captions only"}>
           <Icon name={app.settings.muted || !reel.audio ? "muted" : "sound"} />
         </button>
+        <button className="icon-btn speed" onClick={() => app.set({ fast: !app.settings.fast })} aria-pressed={app.settings.fast} aria-label="Double speed"><span aria-hidden="true">2×</span></button>
       </header>
 
       {clock.ended && (

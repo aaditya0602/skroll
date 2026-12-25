@@ -1,7 +1,7 @@
 /** The three ways a course reaches the player, and sound. */
 import { readFileSync, writeFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
-import { expect, now, test } from "./helpers.ts";
+import { expect, now, openLesson, seconds, test } from "./helpers.ts";
 
 const course = () => JSON.parse(readFileSync("fixtures/gallery/course.json", "utf8"));
 /** Silent MP3: MPEG-1 layer III, 128 kbit/s, 44.1 kHz, empty frames of 26 ms. */
@@ -12,7 +12,7 @@ const silentMp3 = (ms: number) => {
 };
 const withAudio = () => { const c = course(); for (const r of c.reels) r.audio = `audio/${r.id}.mp3`; return c; };
 const spyOnAudio = (page: Page) => page.addInitScript(() => { const Real = window.Audio; window.Audio = class extends Real { constructor() { super(); (window as unknown as { heard: HTMLAudioElement }).heard = this; } } as typeof Audio; });
-const heard = (page: Page) => page.evaluate(() => { const a = (window as unknown as { heard: HTMLAudioElement }).heard; return { t: a.currentTime, paused: a.paused, muted: a.muted }; });
+const heard = (page: Page) => page.evaluate(() => { const a = (window as unknown as { heard: HTMLAudioElement }).heard; return { t: a.currentTime, paused: a.paused, muted: a.muted, rate: a.playbackRate }; });
 
 test("the picture follows the audio clock, and stops with it", async ({ page }) => {
   const c = withAudio();
@@ -36,6 +36,34 @@ test("the picture follows the audio clock, and stops with it", async ({ page }) 
   await page.keyboard.press("PageDown");
   await expect(now(page).locator(".question")).toBeVisible();
   await expect.poll(async () => (await heard(page)).paused).toBe(true);
+});
+
+test("double speed doubles sound and picture together, and carries over to the next lesson", async ({ page }) => {
+  const c = withAudio();
+  await spyOnAudio(page);
+  await page.route("**/course.json", (r) => r.fulfill({ json: c }));
+  await page.route("**/audio/*.mp3", (r) => r.fulfill({ contentType: "audio/mpeg", body: silentMp3(90_000) }));
+  await page.goto("/");
+  await page.getByRole("button", { name: /Continue/ }).click();
+  await expect.poll(async () => (await heard(page)).t).toBeGreaterThan(0.3);
+  const speed = now(page).getByRole("button", { name: "Double speed" });
+  await speed.click();
+  await expect(speed).toHaveAttribute("aria-pressed", "true");
+  expect(await heard(page)).toMatchObject({ rate: 2, paused: false });
+  const a = await heard(page), from = Date.now();
+  await page.waitForTimeout(1500);
+  const b = await heard(page), ratio = (b.t - a.t) / ((Date.now() - from) / 1000);
+  expect(ratio).toBeGreaterThan(1.6);
+  expect(ratio).toBeLessThan(2.4);
+  expect(Math.abs((await seconds(page)) - (await heard(page)).t)).toBeLessThan(1);
+
+  // A new file resets the browser's own rate, so this is where it would be lost.
+  await page.reload();
+  await openLesson(page, c.concepts[1].title);
+  await expect.poll(async () => (await heard(page)).t).toBeGreaterThan(0.3);
+  expect((await heard(page)).rate).toBe(2);
+  await now(page).getByRole("button", { name: "Double speed" }).click();
+  expect((await heard(page)).rate).toBe(1);
 });
 
 test("the built file works on its own, opened from disk", async ({ page }, info) => {

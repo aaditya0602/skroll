@@ -184,6 +184,9 @@ input[type="radio"], input[type="checkbox"]:not([role]) { width: 20px; height: 2
 .tap { position: absolute; inset: 54px 0 86px; width: 100%; height: auto; }
 .tap:focus-visible { outline-offset: -4px; }
 .reel-top { position: absolute; z-index: 1; top: 0; left: 0; right: 0; height: 52px; padding: 4px 6px; display: flex; align-items: center; gap: 4px; }
+.speed { position: absolute; top: 46px; right: 6px; }
+.speed span { min-width: 34px; padding: 4px 0; border-radius: 13px; font: 700 13px/18px var(--label); text-align: center; box-shadow: inset 0 0 0 1.5px currentColor; }
+.speed[aria-pressed=true] span { background: var(--mark); color: var(--mark-text); box-shadow: none; }
 .reel-name { flex: 1; line-height: 1.2; font-size: 13px; }
 .reel-name b, .reel-name span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .reel-name b { font-weight: 650; font-size: 14px; }

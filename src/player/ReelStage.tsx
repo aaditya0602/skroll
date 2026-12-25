@@ -8,6 +8,8 @@ import { SceneView } from "./scenes/index.tsx";
 import { cssFont, fit } from "./text.ts";
 
 export const TOP = 54, BOTTOM = 86, SIDE = 18;
+/** The corner under the speed button: titles stop beside it, scenes without a title start below it. */
+const CORNER = { w: 38, h: 30 };
 const CAPTION = { notebook: 17, poster: 17, nightboard: 14.5 };
 
 export interface StageProps { reel: Reel; t: number; look: Look; w: number; h: number; captionScale?: number; reduced?: boolean }
@@ -24,8 +26,8 @@ export function ReelStage({ reel, t, look, w, h, captionScale = 1, reduced = fal
   const title = "title" in scene ? scene.title : "";
   const poster = look.id === "poster", hand = look.id === "notebook";
   const titleLh = poster ? 0.96 : 1.18;
-  const head = title ? fit(title, { w: inner, max: poster ? 38 : hand ? 26 : 19, min: 15, face: look.display, lines: 2, lh: titleLh, balance: true }) : null;
-  const titleH = head ? head.lines.length * head.size * titleLh + (poster ? 14 : hand ? 20 : 22) : 0;
+  const head = title ? fit(title, { w: inner - CORNER.w, max: poster ? 38 : hand ? 26 : 19, min: 15, face: look.display, lines: 2, lh: titleLh, balance: true }) : null;
+  const titleH = head ? head.lines.length * head.size * titleLh + (poster ? 14 : hand ? 20 : 22) : CORNER.h;
   const dh = h - TOP - BOTTOM - capH - titleH - 12;
   const enter = reduced || at.beat > 0 || at.scene === 0 ? 1 : clamp(at.ms / 420);
   const titleK = frame.beat > 0 ? 1 : clamp(look.appear(frame.ms));
@@ -33,7 +35,7 @@ export function ReelStage({ reel, t, look, w, h, captionScale = 1, reduced = fal
   return (
     <div className={`stage stage-${look.id}`} style={{ width: w, height: h, background: look.bg, color: look.ink }}>
       <Backdrop look={look} w={w} h={h} scene={at.scene} k={at.beat > 0 ? 1 : look.move(frame.ms)} />
-      <div className="stage-body" style={{ left: SIDE, top: TOP, width: inner, ...entrance(look, enter, h) }}>
+      <div className="stage-body" style={{ left: SIDE, top: TOP + (head ? 0 : CORNER.h), width: inner, ...entrance(look, enter, h) }}>
         {head && (
           <h2 className="stage-title" style={{ height: titleH, font: cssFont(look.display, head.size), lineHeight: titleLh, letterSpacing: poster ? "-0.015em" : undefined, opacity: titleK }}>
             {head.lines.map((l, i) => <span key={i}>{l}</span>)}

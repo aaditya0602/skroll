@@ -7,7 +7,7 @@ import { lookFor } from "./look.ts";
 import type { Source } from "./source.ts";
 import type { Storage } from "./storage.ts";
 
-export interface Settings { captionScale: number; muted: boolean; reduced: boolean | null }
+export interface Settings { captionScale: number; muted: boolean; fast: boolean; reduced: boolean | null }
 export type Note = Partial<Pick<StudyEvent, "conceptId" | "reelId" | "questionId" | "correct" | "choiceId" | "confidence" | "note">>;
 
 export interface AppState {
