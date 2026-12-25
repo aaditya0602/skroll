@@ -125,7 +125,7 @@ Questions, 3 to 5
 - Exactly one defensible answer. No trick wording, no double negatives, no "all of the above", nothing that turns on a detail the course never covers.
 - Wrong choices come from real misconceptions: what someone would answer who holds one specific wrong belief. \`misconception\` speaks to that person and names the belief ("You may be treating wait() as if it kept the lock"). If no real belief leads to a choice, replace it.
 - Keep choices alike in length and style, so the right one does not stand out, and vary its position. For order questions, list \`items\` out of order.
-- output: the exact text the program prints. numeric: state the unit in the prompt and set a fair tolerance, 0 for exact integers.
+- output: the exact text the program prints. numeric: state the unit in the prompt and set a fair tolerance, 0 for exact integers. The answer may not be a number the prompt already shows.
 - \`rationale\` says why the answer is right in two or three sentences and still helps someone who got it right by luck.
 - Work out each answer yourself, step by step, before you write it down. A wrong answer key is worse than no question.
 
