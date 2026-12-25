@@ -62,8 +62,17 @@ export function planSession(bundle: CourseBundle, events: StudyEvent[], mode: Se
     });
   } else {
     const inScope = bundle.concepts.filter((c) => mode.kind !== "unit" || c.unitId === mode.unitId);
+    // A miss whose second explanation was never finished comes first: the student stopped in the middle of it.
+    const repairs = inScope.flatMap((c) => {
+      const own = mergeEvents(events, []).filter((e) => conceptOf(bundle, e) === c.id);
+      const miss = own.findLastIndex((e) => e.kind === "answer");
+      const [remedial] = reel(c.id, "remedial", "repair");
+      if (own[miss]?.correct !== false || remedial?.kind !== "reel") return [];
+      if (own.slice(miss).some((e) => e.kind === "reel-finish" && e.reelId === remedial.reelId)) return [];
+      return [{ id: c.id, block: [remedial, ...question(c.id, "recheck")] }];
+    });
     const reviews = inScope
-      .filter((c) => due(c) !== null)
+      .filter((c) => due(c) !== null && !repairs.some((r) => r.id === c.id))
       .sort((a, b) => due(a)! - due(b)!)
       .map((c) => question(c.id, "review"))
       .filter((b) => b.length);
@@ -95,8 +104,8 @@ export function planSession(bundle: CourseBundle, events: StudyEvent[], mode: Se
       }
     }
 
-    // Up to 4 reviews, then one review per two new concepts.
-    blocks = reviews.slice(0, 4);
+    // Unfinished repairs, up to 4 reviews, then one review per two new concepts.
+    blocks = [...repairs.map((r) => r.block), ...reviews.slice(0, 4)];
     for (let n = 0, r = 4; n < news.length || r < reviews.length; n += 2, r++) {
       blocks.push(...news.slice(n, n + 2), ...reviews.slice(r, r + 1));
     }

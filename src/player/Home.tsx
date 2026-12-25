@@ -22,6 +22,7 @@ export function Home() {
   const look = itemLook(bundle, plan, 0);
   const reel = next.kind === "reel" ? bundle.reels.find((r) => r.id === next.reelId) : undefined;
   const question = next.kind === "question" ? bundle.questions.find((q) => q.id === next.questionId) : undefined;
+  const built = (unitId: string) => bundle.concepts.some((c) => c.unitId === unitId && bundle.reels.some((r) => r.conceptId === c.id));
   const begin = (mode: SessionMode) => () => app.start(mode);
 
   return (
@@ -46,7 +47,7 @@ export function Home() {
         {!weak && <p className="hint">Weak topics opens up after your first answers.</p>}
         <form className="pick" onSubmit={(e) => { e.preventDefault(); if (unit) app.start({ kind: "unit", unitId: unit }); }}>
           <label className="sr" htmlFor="unit">Unit</label>
-          <select id="unit" value={unit} onChange={(e) => setUnit(e.target.value)}><option value="">Pick a unit</option>{[...bundle.units].sort((a, b) => a.order - b.order).map((u) => <option key={u.id} value={u.id}>{u.title}</option>)}</select>
+          <select id="unit" value={unit} onChange={(e) => setUnit(e.target.value)}><option value="">Pick a unit</option>{[...bundle.units].sort((a, b) => a.order - b.order).map((u) => <option key={u.id} value={u.id} disabled={!built(u.id)}>{u.title}{!built(u.id) && " (not built yet)"}</option>)}</select>
           <button className="btn quiet" disabled={!unit}>Start unit</button>
         </form>
       </section>

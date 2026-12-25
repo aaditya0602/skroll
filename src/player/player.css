@@ -46,6 +46,7 @@ html, body, #root { height: 100%; }
 body { margin: 0; background: var(--app-bg); color: var(--app-ink); font: 400 16px/1.5 Archivo, system-ui, sans-serif; overflow: hidden; -webkit-text-size-adjust: 100%; }
 h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote, fieldset { margin: 0; padding: 0; border: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
+button, label, select { touch-action: manipulation; }
 button { background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button:disabled { cursor: default; }
 a { color: inherit; }

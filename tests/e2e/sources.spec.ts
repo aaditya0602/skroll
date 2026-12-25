@@ -76,3 +76,14 @@ test("a missing course gets a plain explanation", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("alert")).toContainText("There is no course here yet");
 });
+
+test("a unit without lessons is listed but cannot be started", async ({ page }) => {
+  const c = course();
+  const waiting = new Set(c.concepts.filter((x: { unitId: string }) => x.unitId === "methods").map((x: { id: string }) => x.id));
+  c.reels = c.reels.filter((r: { conceptId: string }) => !waiting.has(r.conceptId));
+  c.questions = c.questions.filter((q: { conceptId: string }) => !waiting.has(q.conceptId));
+  await page.route("**/course.json", (r) => r.fulfill({ json: c }));
+  await page.goto("/");
+  await expect(page.getByRole("option", { name: "Search and learning (not built yet)" })).toBeDisabled();
+  await expect(page.getByRole("option", { name: "Memory", exact: true })).toBeEnabled();
+});

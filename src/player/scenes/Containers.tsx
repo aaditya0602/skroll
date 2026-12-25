@@ -130,14 +130,17 @@ function BinShape({ look, bin, c, k, seed, filled, head: HEAD }: { head: number;
   const endSlot = c.layout === "stack" ? bin.slots[Math.max(0, filled - 1)] : bin.slots[0];
   const face = look.label;
   const count = c.capacity ? `${filled}/${c.capacity}` : "";
-  const hint = [end === "front" && filled > 1 ? "← front" : "", count].filter(Boolean).join("  ");
+  // The first slot sits at the left end, so the word goes there too.
+  const hint = end === "front" && filled > 1 ? "front ↓" : "";
+  const inset = hint ? measure(hint, 11, look.body) + 10 : 0;
   return (
     <g opacity={clamp(k * 1.5)}>
       <rect x={x} y={top} width={w} height={h - HEAD} fill={look.panel} opacity={look.id === "nightboard" ? 0.55 : look.id === "notebook" ? 0.6 : 1} rx={poster || c.layout !== "set" ? 0 : 12} />
       {!poster && pts.map((p, i) => <Wire key={i} look={look} pts={p} k={k} head={false} color={color} width={look.id === "notebook" ? 2.2 : 1.5} seed={seed + i} />)}
       {free.map((s, i) => <rect key={i} x={s.x - s.w / 2 + 2} y={s.y - s.h / 2 + 2} width={s.w - 4} height={s.h - 4} fill="none" stroke={look.rule} strokeWidth={1.2} strokeDasharray="3 5" opacity={poster ? 0.5 : 0.9} />)}
-      <Txt x={x + (poster ? 0 : 2)} y={y + HEAD / 2 - 1} anchor="start" t={fit(c.label, { w: w - measure(hint, 11, look.body) - 10, h: HEAD, max: 15, face })} face={face} fill={look.ink} />
-      {hint && <Txt x={x + w} y={y + HEAD / 2} anchor="end" t={{ size: 11, lines: [hint] }} face={look.body} fill={look.muted} />}
+      {hint && <Txt x={x + (poster ? 0 : 2)} y={y + HEAD / 2} anchor="start" t={{ size: 11, lines: [hint] }} face={look.body} fill={look.muted} />}
+      <Txt x={x + inset + (poster ? 0 : 2)} y={y + HEAD / 2 - 1} anchor="start" t={fit(c.label, { w: w - inset - measure(count, 11, look.body) - 10, h: HEAD, max: 15, face })} face={face} fill={look.ink} />
+      {count && <Txt x={x + w} y={y + HEAD / 2} anchor="end" t={{ size: 11, lines: [count] }} face={look.body} fill={look.muted} />}
       {!filled && <Txt x={x + w / 2} y={top + (h - HEAD) / 2} t={{ size: 13, lines: ["empty"] }} face={look.body} fill={look.muted} />}
       {end === "top" && filled > 1 && endSlot && <path d={`M${x + w + 2} ${endSlot.y}l7 -5v10z`} fill={look.mark} />}
     </g>

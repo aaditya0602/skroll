@@ -192,6 +192,15 @@ describe("planSession", () => {
     const events = [ans("a", 0, true, { questionId: "a-q2" }), ans("a", MIN, true, { questionId: "a-q1" })];
     expect(show(plan(b, events, { kind: "continue" }, 5 * D))).toEqual(["review:a-q3", "stop"]);
   });
+  it("starts with a second explanation the student left unfinished, once", () => {
+    const b = bundle([["a"], ["b"]]);
+    const missed = [view("a", 0), ans("a", MIN, false), ev(2 * MIN, { kind: "reel-open", conceptId: "a", reelId: "a-remedial" })];
+    expect(show(plan(b, missed, { kind: "continue" }, H))).toEqual(["repair:a-remedial", "recheck:a-q2", "new:b-core", "practice:b-q1", "stop"]);
+    const finished = [...missed, ev(3 * MIN, { kind: "reel-finish", conceptId: "a", reelId: "a-remedial" })];
+    expect(show(plan(b, finished, { kind: "continue" }, H))).toEqual(["review:a-q2", "new:b-core", "practice:b-q1", "stop"]);
+    const recovered = [...missed, ans("a", 3 * MIN, true, { questionId: "a-q2" })];
+    expect(show(plan(b, recovered, { kind: "continue" }, H))).toEqual(["new:b-core", "practice:b-q1", "stop"]);
+  });
   it("returns only the stop item when there is nothing to do", () => {
     expect(plan(bundle([["a"]]), [ans("a", 0, true)])).toEqual([{ kind: "stop", minutes: 0, reels: 0, questions: 0 }]);
   });
