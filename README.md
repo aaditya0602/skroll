@@ -72,7 +72,7 @@ Run them as `npm run skroll -- <command>`.
 |---|---|
 | `create <folder> --title <t> [--exclude <text>]` | Read a course folder: PDF, PPTX, DOCX, Markdown, text |
 | `status <course>`, `plan <course>` | Progress, and what will be taught or is missing |
-| `build <course> [--no-voice]` | Record the voice and build the feed |
+| `build <course> [--no-voice]` | Record the voice (1 to 4 minutes per lesson, faster when plugged in) and build the feed |
 | `open <course> [--lan]` | Watch it here, or on a phone in the same network |
 | `export <course> --out file.html` | One HTML file that works offline |
 

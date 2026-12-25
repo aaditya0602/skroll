@@ -26,7 +26,11 @@ Add `--json` when you need to parse output. If unsure about the setup, run `skro
   inventory, including anything partial, unreadable or skipped. Then run the loop.
 - `continue [unit]`: find the course with `skroll list`, check `skroll status <course>`, run the loop.
 - `status`: `skroll status <course>`. Report playable units, tasks needing review, missing objectives.
-- `build`: `skroll build <course>` (`--no-voice` for caption-only). Report reels, minutes, coverage, warnings.
+- `build`: `skroll build <course>`. Recording the voice takes 1 to 4 minutes per lesson, longest on battery,
+  so always run it in the background and tell the user how long to expect. It prints `Voice 3/20` as it
+  goes, and a build that was stopped continues where it left off. `--no-voice` takes seconds: build and
+  open that first so the user can look while the voice records, then open the voiced version. Report
+  reels, minutes, coverage, warnings.
 - `open`: `skroll open <course>`, run in the background, give the user the URL. `--lan` for a phone:
   only if asked, and pass on the warning that anyone on that network with the link can view it.
 - `publish`: see Publishing.

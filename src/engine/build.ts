@@ -51,12 +51,15 @@ export async function build(db: Db, dir: string, courseId: string, o: { voice: V
     mkdirSync(join(temp, "audio"), { recursive: true });
     const pickTheme = themePicker();
     let voice = o.voice;
+    let spokenFor = 0;
 
     const compile = async (draft: ReelDraft, questionIds: string[], avoid?: Theme): Promise<Reel> => {
       const theme = pickTheme(draft.format, avoid);
       const mathml = Object.fromEntries(draft.scenes.flatMap((s, i) => (s.kind === "equation" ? [[String(i), s.beats.map((b) => toMathml(b.latex))]] : [])));
       let spoken: { timeline: Timeline; audio: string } | undefined;
       if (voice) {
+        // Recording takes minutes per lesson. stderr, because stdout carries results and the MCP protocol.
+        console.error(`Voice ${++spokenFor}/${lessons.length * 2}: ${draft.title}`);
         try {
           const cached = await narrate(voice, draft, join(dir, "audio-cache"));
           spoken = { timeline: cached.timeline, audio: `audio/${draft.id}.mp3` };

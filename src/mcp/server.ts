@@ -162,7 +162,7 @@ export function createServer(engine: Engine, o: ServerOptions = {}): McpServer {
     "skroll_build",
     {
       title: "Build course",
-      description: "Build the accepted lessons into the playable course. voice=false makes caption-only reels and is much faster.",
+      description: "Build the accepted lessons into the playable course. With voice it takes minutes per lesson, and a call that timed out can be repeated: it continues where it left off. voice=false makes caption-only reels in seconds.",
       inputSchema: { courseId, voice: z.boolean().optional() },
       annotations: write,
     },
