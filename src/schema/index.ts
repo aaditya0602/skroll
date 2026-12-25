@@ -189,6 +189,7 @@ const ChartScene = z.strictObject({
     .array(z.strictObject({ id, label: text(20), tone: z.enum(["a", "b", "c", "neutral"]).default("a"), points: z.array(z.tuple([z.number(), z.number()])).min(1).max(60) }))
     .min(1)
     .max(4),
+  /** Series stay visible once shown. */
   beats: beats({
     show: z.array(id).max(4).default([]),
     highlight: z.array(id).max(4).default([]),
@@ -228,6 +229,7 @@ export const Sim = z.discriminatedUnion("engine", [
   z.strictObject({ engine: z.literal("free-list"), prompt: text(160), heapSize: z.int().min(32).max(256), policy: z.enum(["first-fit", "best-fit"]) }),
   z.strictObject({ engine: z.literal("lock-interleaving"), prompt: text(160), threads: z.int().min(2).max(3), increments: z.int().min(1).max(3) }),
   z.strictObject({ engine: z.literal("binary-search"), prompt: text(160), values: z.array(z.int()).min(3).max(12) }),
+  /** Loss is always f(w) = w^2, so the update is w - rate * 2w. */
   z.strictObject({ engine: z.literal("gradient-descent"), prompt: text(160), start: z.number().min(-4).max(4), rate: z.number().min(0.01).max(1.2) }),
 ]);
 

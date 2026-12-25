@@ -1,0 +1,84 @@
+{
+  "verdicts": [
+    {
+      "target": "claim:gradient-descent-core:0",
+      "ok": true,
+      "reason": "The quoted course text states this: \"The gradient is the slope of the loss: it points in the direction in which the loss increa...\""
+    },
+    {
+      "target": "claim:gradient-descent-core:1",
+      "ok": true,
+      "reason": "The quoted course text states this: \"Gradient descent repeatedly takes a step against the gradient: new w = w minus the learnin...\""
+    },
+    {
+      "target": "claim:gradient-descent-core:2",
+      "ok": true,
+      "reason": "The quoted course text states this: \"For the loss L(w) = (w - 3)^2 the gradient is 2(w - 3), which is zero at the minimum w = 3...\""
+    },
+    {
+      "target": "claim:gradient-descent-core:3",
+      "ok": true,
+      "reason": "The quoted course text states this: \"The steps shrink by themselves near a minimum, because the slope there is close to zero....\""
+    },
+    {
+      "target": "claim:gradient-descent-core:4",
+      "ok": true,
+      "reason": "Marked as generated; it is an example consistent with the cited method and its numbers recompute."
+    },
+    {
+      "target": "scene:gradient-descent-core:0",
+      "ok": true,
+      "reason": "The opening poses the puzzle that the following scenes answer."
+    },
+    {
+      "target": "scene:gradient-descent-core:1",
+      "ok": true,
+      "reason": "The chart diagram \"L(w) = (w - 3)²\" matches its narration beat by beat."
+    },
+    {
+      "target": "scene:gradient-descent-core:2",
+      "ok": true,
+      "reason": "The equation diagram \"The rule\" matches its narration beat by beat."
+    },
+    {
+      "target": "scene:gradient-descent-core:3",
+      "ok": true,
+      "reason": "The recap repeats only points shown earlier in the reel."
+    },
+    {
+      "target": "claim:gradient-descent-remedial:0",
+      "ok": true,
+      "reason": "The quoted course text states this: \"Gradient descent repeatedly takes a step against the gradient: new w = w minus the learnin...\""
+    },
+    {
+      "target": "claim:gradient-descent-remedial:1",
+      "ok": true,
+      "reason": "Marked as generated; it is an example consistent with the cited method and its numbers recompute."
+    },
+    {
+      "target": "scene:gradient-descent-remedial:0",
+      "ok": true,
+      "reason": "The opening poses the puzzle that the following scenes answer."
+    },
+    {
+      "target": "scene:gradient-descent-remedial:1",
+      "ok": true,
+      "reason": "The graph diagram \"One round\" matches its narration beat by beat."
+    },
+    {
+      "target": "question:q-gradient-descent-1",
+      "ok": true,
+      "reason": "The key follows from the cited text: Gradient 2(5 - 3) = 4, so w = 5 - 0.25 * 4 = 4."
+    },
+    {
+      "target": "question:q-gradient-descent-2",
+      "ok": true,
+      "reason": "The key follows from the cited text: The step is against the gradient, so w decreases."
+    },
+    {
+      "target": "question:q-gradient-descent-3",
+      "ok": true,
+      "reason": "The key follows from the cited text: Measure the slope at the current w before moving."
+    }
+  ]
+}

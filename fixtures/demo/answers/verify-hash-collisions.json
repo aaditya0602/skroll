@@ -1,0 +1,94 @@
+{
+  "verdicts": [
+    {
+      "target": "claim:hash-collisions-core:0",
+      "ok": true,
+      "reason": "The quoted course text states this: \"A hash table computes where a key belongs instead of searching for it....\""
+    },
+    {
+      "target": "claim:hash-collisions-core:1",
+      "ok": true,
+      "reason": "The quoted course text states this: \"A collision happens when two different keys hash to the same slot....\""
+    },
+    {
+      "target": "claim:hash-collisions-core:2",
+      "ok": true,
+      "reason": "The quoted course text states this: \"Chaining keeps a small list in each slot and appends colliding keys to that list....\""
+    },
+    {
+      "target": "claim:hash-collisions-core:3",
+      "ok": true,
+      "reason": "The quoted course text states this: \"Linear probing puts a colliding key in the next free slot, wrapping around at the end....\""
+    },
+    {
+      "target": "claim:hash-collisions-core:4",
+      "ok": true,
+      "reason": "Marked as generated; it is an example consistent with the cited method and its numbers recompute."
+    },
+    {
+      "target": "claim:hash-collisions-core:5",
+      "ok": true,
+      "reason": "The quoted course text states this: \"A lookup follows the same path and stops at the key or at an empty slot....\""
+    },
+    {
+      "target": "scene:hash-collisions-core:0",
+      "ok": true,
+      "reason": "The opening poses the puzzle that the following scenes answer."
+    },
+    {
+      "target": "scene:hash-collisions-core:1",
+      "ok": true,
+      "reason": "The containers diagram \"Chaining, h(k) = k mod 7\" matches its narration beat by beat."
+    },
+    {
+      "target": "scene:hash-collisions-core:2",
+      "ok": true,
+      "reason": "The grid diagram \"Same keys, linear probing\" matches its narration beat by beat."
+    },
+    {
+      "target": "scene:hash-collisions-core:3",
+      "ok": true,
+      "reason": "The recap repeats only points shown earlier in the reel."
+    },
+    {
+      "target": "claim:hash-collisions-remedial:0",
+      "ok": true,
+      "reason": "The quoted course text states this: \"A hash function turns a key into a slot number, for example h(k) = k mod 7....\""
+    },
+    {
+      "target": "claim:hash-collisions-remedial:1",
+      "ok": true,
+      "reason": "The quoted course text states this: \"A lookup hashes the key and then compares only against the keys in that one list....\""
+    },
+    {
+      "target": "scene:hash-collisions-remedial:0",
+      "ok": true,
+      "reason": "The opening poses the puzzle that the following scenes answer."
+    },
+    {
+      "target": "scene:hash-collisions-remedial:1",
+      "ok": true,
+      "reason": "The graph diagram \"One lookup\" matches its narration beat by beat."
+    },
+    {
+      "target": "question:q-hash-collisions-1",
+      "ok": true,
+      "reason": "The key follows from the cited text: 45 = 6 * 7 + 3, so the remainder is 3."
+    },
+    {
+      "target": "question:q-hash-collisions-2",
+      "ok": true,
+      "reason": "The key follows from the cited text: The lookup starts at slot 3, meets an empty slot and stops."
+    },
+    {
+      "target": "question:q-hash-collisions-3",
+      "ok": true,
+      "reason": "The key follows from the cited text: More keys than slots forces at least one shared slot."
+    },
+    {
+      "target": "question:q-hash-collisions-4",
+      "ok": true,
+      "reason": "The key follows from the cited text: These are the four ideas of the lecture."
+    }
+  ]
+}

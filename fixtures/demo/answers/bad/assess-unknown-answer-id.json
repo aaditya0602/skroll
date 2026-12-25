@@ -1,0 +1,260 @@
+{
+  "questions": [
+    {
+      "id": "q-gradient-descent-1",
+      "conceptId": "gradient-descent",
+      "type": "numeric",
+      "difficulty": 2,
+      "prompt": "For L(w) = (w - 3)^2, start at w = 5 with learning rate 0.25. What is w after one step?",
+      "rationale": "Gradient 2(5 - 3) = 4, so w = 5 - 0.25 * 4 = 4.",
+      "evidence": [
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#For the loss L(w) = (w -",
+          "quote": "For the loss L(w) = (w - 3)^2 the gradient is 2(w - 3), which is zero at the minimum w = 3."
+        },
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#Gradient descent repeatedly takes a step against",
+          "quote": "Gradient descent repeatedly takes a step against the gradient: new w = w minus the learning rate times the gradient."
+        }
+      ],
+      "answer": 4,
+      "tolerance": 0.001
+    },
+    {
+      "id": "q-gradient-descent-2",
+      "conceptId": "gradient-descent",
+      "type": "mcq",
+      "difficulty": 1,
+      "prompt": "At the current w the gradient is positive. Which way does gradient descent move w?",
+      "rationale": "The step is against the gradient, so w decreases.",
+      "evidence": [
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#Gradient descent repeatedly takes a step against",
+          "quote": "Gradient descent repeatedly takes a step against the gradient: new w = w minus the learning rate times the gradient."
+        }
+      ],
+      "answer": "sideways",
+      "choices": [
+        {
+          "id": "down",
+          "text": "It decreases w"
+        },
+        {
+          "id": "up",
+          "text": "It increases w",
+          "misconception": "The gradient points uphill; descent goes the other way."
+        },
+        {
+          "id": "stay",
+          "text": "It leaves w unchanged",
+          "misconception": "w only stays put when the gradient is zero."
+        }
+      ]
+    },
+    {
+      "id": "q-gradient-descent-3",
+      "conceptId": "gradient-descent",
+      "type": "order",
+      "difficulty": 1,
+      "prompt": "Order the steps of one round of gradient descent.",
+      "rationale": "Measure the slope at the current w before moving.",
+      "evidence": [
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#Gradient descent repeatedly takes a step against",
+          "quote": "Gradient descent repeatedly takes a step against the gradient: new w = w minus the learning rate times the gradient."
+        }
+      ],
+      "items": [
+        {
+          "id": "update",
+          "text": "Subtract rate times gradient from w"
+        },
+        {
+          "id": "current",
+          "text": "Take the current value of w"
+        },
+        {
+          "id": "gradient",
+          "text": "Compute the gradient of the loss there"
+        }
+      ],
+      "answer": [
+        "current",
+        "gradient",
+        "update"
+      ]
+    }
+  ],
+  "remedial": {
+    "id": "gradient-descent-remedial",
+    "conceptId": "gradient-descent",
+    "role": "remedial",
+    "format": "explainer",
+    "title": "The loop",
+    "scenes": [
+      {
+        "kind": "hook",
+        "alt": "Title card: Guess, measure, nudge, repeat. Gradient descent is a loop.",
+        "headline": "Guess, measure, nudge, repeat.",
+        "sub": "Gradient descent is a loop.",
+        "beats": [
+          {
+            "say": "Think of it as a loop rather than a formula."
+          }
+        ]
+      },
+      {
+        "kind": "graph",
+        "alt": "A cycle of four stages: current w, gradient, step against it, new w, leading back to the gradient. Values shown start at w = 0.",
+        "title": "One round",
+        "nodes": [
+          {
+            "id": "w",
+            "label": "w = 0",
+            "sub": "current guess",
+            "shape": "round",
+            "tone": "a",
+            "col": 1,
+            "row": 0
+          },
+          {
+            "id": "g",
+            "label": "slope -6",
+            "sub": "gradient at w",
+            "col": 2,
+            "row": 2
+          },
+          {
+            "id": "s",
+            "label": "step +1.5",
+            "sub": "-0.25 × slope",
+            "col": 1,
+            "row": 4
+          },
+          {
+            "id": "n",
+            "label": "new w = 1.5",
+            "sub": "loss 9 → 2.25",
+            "shape": "round",
+            "tone": "c",
+            "col": 0,
+            "row": 2
+          }
+        ],
+        "edges": [
+          {
+            "id": "a",
+            "from": "w",
+            "to": "g"
+          },
+          {
+            "id": "b",
+            "from": "g",
+            "to": "s"
+          },
+          {
+            "id": "c",
+            "from": "s",
+            "to": "n"
+          },
+          {
+            "id": "d",
+            "from": "n",
+            "to": "g",
+            "label": "again",
+            "dashed": true
+          }
+        ],
+        "beats": [
+          {
+            "say": "Begin with a guess, w = 0.",
+            "show": [
+              "w"
+            ],
+            "highlight": [
+              "w"
+            ]
+          },
+          {
+            "say": "Measure the slope there: minus 6.",
+            "show": [
+              "g",
+              "a"
+            ],
+            "flow": [
+              "a"
+            ]
+          },
+          {
+            "say": "Move against it, scaled by the rate 0.25.",
+            "show": [
+              "s",
+              "b"
+            ],
+            "flow": [
+              "b"
+            ]
+          },
+          {
+            "say": "The new guess is 1.5, with much lower loss.",
+            "show": [
+              "n",
+              "c"
+            ],
+            "flow": [
+              "c"
+            ]
+          },
+          {
+            "say": "Go round again. The next guess is 2.25.",
+            "show": [
+              "d"
+            ],
+            "flow": [
+              "d"
+            ],
+            "relabel": {
+              "w": "w = 1.5",
+              "g": "slope -3",
+              "s": "step +0.75",
+              "n": "new w = 2.25"
+            }
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "text": "Gradient descent repeats a step against the gradient.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-3-loss-and-gradients.docx#Gradient descent repeatedly takes a step against",
+            "quote": "Gradient descent repeatedly takes a step against the gradient: new w = w minus the learning rate times the gradient."
+          }
+        ]
+      },
+      {
+        "text": "From w = 0 the first two rounds give 1.5 and 2.25.",
+        "origin": "generated",
+        "evidence": [
+          {
+            "chunkId": "@problem-set.md#Solution: the gradient is 2(w - 3).",
+            "quote": "Solution: the gradient is 2(w - 3). The steps give w = 1.5, then 2.25, then 2.625, and the distance to 3 halves every time."
+          }
+        ]
+      }
+    ],
+    "deeper": {
+      "paragraphs": [
+        "Nothing in the loop knows where the minimum is. Each round uses only the slope at the current guess."
+      ],
+      "evidence": [
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#Gradient descent repeatedly takes a step against",
+          "quote": "Gradient descent repeatedly takes a step against the gradient: new w = w minus the learning rate times the gradient."
+        }
+      ]
+    }
+  }
+}

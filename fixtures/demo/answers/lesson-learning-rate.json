@@ -1,0 +1,451 @@
+{
+  "reel": {
+    "id": "learning-rate-core",
+    "conceptId": "learning-rate",
+    "role": "core",
+    "format": "comparison",
+    "title": "Crawl, land or explode",
+    "scenes": [
+      {
+        "kind": "hook",
+        "alt": "Title card: Same slope, same start. One run explodes. The only difference is one number.",
+        "headline": "Same slope, same start. One run explodes.",
+        "sub": "The only difference is one number.",
+        "beats": [
+          {
+            "say": "Three identical walkers, three step sizes. One ends up worse than it started."
+          }
+        ]
+      },
+      {
+        "kind": "chart",
+        "alt": "w over steps from 0 towards the target 3. Rate 0.1 approaches slowly, rate 0.25 quickly, rate 1.1 jumps to 6.6, -1.32 and 8.184.",
+        "title": "Three learning rates",
+        "chart": "line",
+        "x": {
+          "label": "step",
+          "min": 0,
+          "max": 6,
+          "ticks": [
+            {
+              "at": 0,
+              "label": "0"
+            },
+            {
+              "at": 3,
+              "label": "3"
+            },
+            {
+              "at": 6,
+              "label": "6"
+            }
+          ]
+        },
+        "y": {
+          "label": "w (best is 3)",
+          "min": -2,
+          "max": 9,
+          "ticks": [
+            {
+              "at": 0,
+              "label": "0"
+            },
+            {
+              "at": 3,
+              "label": "3"
+            },
+            {
+              "at": 9,
+              "label": "9"
+            }
+          ]
+        },
+        "series": [
+          {
+            "id": "best",
+            "label": "minimum w = 3",
+            "tone": "neutral",
+            "points": [
+              [
+                0,
+                3
+              ],
+              [
+                6,
+                3
+              ]
+            ]
+          },
+          {
+            "id": "slow",
+            "label": "rate 0.1",
+            "tone": "a",
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0.6
+              ],
+              [
+                2,
+                1.08
+              ],
+              [
+                3,
+                1.464
+              ],
+              [
+                4,
+                1.771
+              ],
+              [
+                5,
+                2.017
+              ],
+              [
+                6,
+                2.214
+              ]
+            ]
+          },
+          {
+            "id": "good",
+            "label": "rate 0.25",
+            "tone": "c",
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                1.5
+              ],
+              [
+                2,
+                2.25
+              ],
+              [
+                3,
+                2.625
+              ],
+              [
+                4,
+                2.813
+              ],
+              [
+                5,
+                2.906
+              ],
+              [
+                6,
+                2.953
+              ]
+            ]
+          },
+          {
+            "id": "wild",
+            "label": "rate 1.1",
+            "tone": "b",
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                6.6
+              ],
+              [
+                2,
+                -1.32
+              ],
+              [
+                3,
+                8.184
+              ]
+            ]
+          }
+        ],
+        "beats": [
+          {
+            "say": "The target is w = 3. Everyone starts at 0.",
+            "show": [
+              "best"
+            ],
+            "highlight": [
+              "best"
+            ],
+            "marker": {
+              "x": 0,
+              "y": 0,
+              "label": "start"
+            }
+          },
+          {
+            "say": "Rate 0.1 heads the right way, at a stroll.",
+            "show": [
+              "best",
+              "slow"
+            ],
+            "highlight": [
+              "slow"
+            ]
+          },
+          {
+            "say": "Rate 0.25 halves the distance each step.",
+            "show": [
+              "best",
+              "slow",
+              "good"
+            ],
+            "highlight": [
+              "good"
+            ]
+          },
+          {
+            "say": "Rate 1.1 leaps past to 6.6, a worse spot than the start.",
+            "show": [
+              "best",
+              "slow",
+              "good",
+              "wild"
+            ],
+            "highlight": [
+              "wild"
+            ],
+            "marker": {
+              "x": 1,
+              "y": 6.6,
+              "label": "overshoot"
+            }
+          },
+          {
+            "say": "Then minus 1.32, then 8.184. Each jump is bigger.",
+            "show": [
+              "best",
+              "slow",
+              "good",
+              "wild"
+            ],
+            "highlight": [
+              "wild"
+            ],
+            "marker": {
+              "x": 3,
+              "y": 8.184,
+              "label": "8.184"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "grid",
+        "alt": "Table of rate and distance multiplier 1 - 2r: 0.1 gives 0.8, 0.25 gives 0.5, 0.5 gives 0, 1.1 gives -1.2.",
+        "title": "Distance multiplier 1 - 2r",
+        "columns": [
+          "rate r",
+          "1 - 2r",
+          "behaviour"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "0.1",
+              "",
+              ""
+            ]
+          },
+          {
+            "cells": [
+              "0.25",
+              "",
+              ""
+            ]
+          },
+          {
+            "cells": [
+              "0.5",
+              "",
+              ""
+            ]
+          },
+          {
+            "cells": [
+              "1.1",
+              "",
+              ""
+            ]
+          }
+        ],
+        "beats": [
+          {
+            "say": "On this bowl, each step multiplies the distance by 1 minus 2r.",
+            "highlight": [
+              {
+                "row": 0,
+                "col": 1
+              },
+              {
+                "row": 1,
+                "col": 1
+              }
+            ],
+            "set": [
+              {
+                "row": 0,
+                "col": 1,
+                "value": "0.8"
+              },
+              {
+                "row": 1,
+                "col": 1,
+                "value": "0.5"
+              },
+              {
+                "row": 0,
+                "col": 2,
+                "value": "slow"
+              },
+              {
+                "row": 1,
+                "col": 2,
+                "value": "steady"
+              }
+            ]
+          },
+          {
+            "say": "At 0.5 the factor is zero: one perfect leap.",
+            "highlight": [
+              {
+                "row": 2
+              }
+            ],
+            "set": [
+              {
+                "row": 2,
+                "col": 1,
+                "value": "0"
+              },
+              {
+                "row": 2,
+                "col": 2,
+                "value": "one step"
+              }
+            ]
+          },
+          {
+            "say": "At 1.1 it is minus 1.2: flip sides and grow.",
+            "highlight": [
+              {
+                "row": 3
+              }
+            ],
+            "set": [
+              {
+                "row": 3,
+                "col": 1,
+                "value": "-1.2"
+              },
+              {
+                "row": 3,
+                "col": 2,
+                "value": "diverges"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "recap",
+        "alt": "Small rates are slow, suitable rates converge, large rates overshoot and can diverge.",
+        "points": [
+          "Too small: correct but slow",
+          "Too large: overshoot and diverge"
+        ],
+        "beats": [
+          {
+            "say": "Too small wastes steps.",
+            "pointsShown": 1
+          },
+          {
+            "say": "Too large wastes everything.",
+            "pointsShown": 2
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "text": "The learning rate sets how far each step goes.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-3-loss-and-gradients.docx#The learning rate sets how far each",
+            "quote": "The learning rate sets how far each step goes."
+          }
+        ]
+      },
+      {
+        "text": "A rate that is too small gives correct but slow progress.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-3-loss-and-gradients.docx#If the rate is too small, progress",
+            "quote": "If the rate is too small, progress is correct but slow."
+          }
+        ]
+      },
+      {
+        "text": "A rate that is too large overshoots and the loss can grow without bound.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-3-loss-and-gradients.docx#If the rate is too large, each",
+            "quote": "If the rate is too large, each step overshoots the minimum and the loss can grow without bound."
+          }
+        ]
+      },
+      {
+        "text": "On (w - 3)^2 each step multiplies the distance to 3 by 1 - 2r.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-3-loss-and-gradients.docx#For L(w) = (w - 3)^2 each",
+            "quote": "For L(w) = (w - 3)^2 each step multiplies the distance to 3 by 1 - 2r, where r is the learning rate."
+          }
+        ]
+      },
+      {
+        "text": "From w = 0 with rate 1.1 the first three steps are 6.6, -1.32 and 8.184.",
+        "origin": "generated",
+        "evidence": []
+      }
+    ],
+    "deeper": {
+      "paragraphs": [
+        "The factor 1 - 2r belongs to this particular loss. A steeper bowl has a smaller safe range of rates, so a rate that behaves on one problem can blow up on another.",
+        "When the factor has a fixed size below one, the distance shrinks geometrically. That is the same pattern as binary search halving its range."
+      ],
+      "evidence": [
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#For L(w) = (w - 3)^2 each",
+          "quote": "For L(w) = (w - 3)^2 each step multiplies the distance to 3 by 1 - 2r, where r is the learning rate."
+        },
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#With r = 0.25 the distance halves",
+          "quote": "With r = 0.25 the distance halves every step, so, as in binary search, the number of steps grows with the logarithm of the precision you want."
+        }
+      ]
+    },
+    "sim": {
+      "engine": "gradient-descent",
+      "prompt": "Raise the rate until the steps stop shrinking and start growing.",
+      "start": -2,
+      "rate": 0.1
+    }
+  }
+}

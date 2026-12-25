@@ -1,0 +1,305 @@
+{
+  "questions": [
+    {
+      "id": "q-hash-collisions-1",
+      "conceptId": "hash-collisions",
+      "type": "numeric",
+      "difficulty": 1,
+      "prompt": "With h(k) = k mod 7, which slot is the home of key 45?",
+      "rationale": "45 = 6 * 7 + 3, so the remainder is 3.",
+      "evidence": [
+        {
+          "chunkId": "@lecture-2-hashing.pptx#A hash function turns a key into",
+          "quote": "A hash function turns a key into a slot number, for example h(k) = k mod 7."
+        }
+      ],
+      "answer": 3,
+      "tolerance": 0
+    },
+    {
+      "id": "q-hash-collisions-2",
+      "conceptId": "hash-collisions",
+      "type": "mcq",
+      "difficulty": 2,
+      "prompt": "In the probing table, 10 sits in slot 3 and 31 in slot 4. Slot 3 is simply emptied to delete 10. What happens to a search for 31?",
+      "rationale": "The lookup starts at slot 3, meets an empty slot and stops.",
+      "evidence": [
+        {
+          "chunkId": "@lecture-2-hashing.pptx#Deleting a key by simply emptying its",
+          "quote": "Deleting a key by simply emptying its slot can cut a probe path, so tables mark it as deleted instead."
+        },
+        {
+          "chunkId": "@lecture-2-hashing.pptx#A lookup follows the same path and",
+          "quote": "A lookup follows the same path and stops at the key or at an empty slot."
+        }
+      ],
+      "answer": "stops",
+      "choices": [
+        {
+          "id": "stops",
+          "text": "It stops at slot 3 and reports 31 missing"
+        },
+        {
+          "id": "fine",
+          "text": "It finds 31 in slot 4 as before",
+          "misconception": "You assumed the lookup scans the whole table; it stops at the first empty slot."
+        },
+        {
+          "id": "moves",
+          "text": "31 moves back to slot 3 by itself",
+          "misconception": "Nothing relocates keys on deletion unless the table is written to do so."
+        },
+        {
+          "id": "direct",
+          "text": "It goes straight to slot 4",
+          "misconception": "The hash of 31 gives slot 3; no record says it ended up in 4."
+        }
+      ]
+    },
+    {
+      "id": "q-hash-collisions-3",
+      "conceptId": "hash-collisions",
+      "type": "truefalse",
+      "difficulty": 1,
+      "prompt": "A good enough hash function can give 8 keys 8 different slots in a table of 7 slots.",
+      "rationale": "More keys than slots forces at least one shared slot.",
+      "evidence": [
+        {
+          "chunkId": "@lecture-2-hashing.pptx#If there are more keys than slots,",
+          "quote": "If there are more keys than slots, at least two keys must share a slot."
+        }
+      ],
+      "answer": false
+    },
+    {
+      "id": "q-hash-collisions-4",
+      "conceptId": "hash-collisions",
+      "type": "match",
+      "difficulty": 2,
+      "prompt": "Match each term to its meaning.",
+      "rationale": "These are the four ideas of the lecture.",
+      "evidence": [
+        {
+          "chunkId": "@lecture-2-hashing.pptx#Chaining keeps a small list in each",
+          "quote": "Chaining keeps a small list in each slot and appends colliding keys to that list."
+        },
+        {
+          "chunkId": "@lecture-2-hashing.pptx#Linear probing puts a colliding key in",
+          "quote": "Linear probing puts a colliding key in the next free slot, wrapping around at the end."
+        },
+        {
+          "chunkId": "@lecture-2-hashing.pptx#The load factor is the number of",
+          "quote": "The load factor is the number of keys divided by the number of slots."
+        },
+        {
+          "chunkId": "@lecture-2-hashing.pptx#A collision happens when two different keys",
+          "quote": "A collision happens when two different keys hash to the same slot."
+        }
+      ],
+      "pairs": [
+        {
+          "id": "chaining",
+          "left": "Chaining",
+          "right": "Each slot keeps a list of keys"
+        },
+        {
+          "id": "probing",
+          "left": "Linear probing",
+          "right": "A colliding key takes the next free slot"
+        },
+        {
+          "id": "load",
+          "left": "Load factor",
+          "right": "Keys divided by slots"
+        },
+        {
+          "id": "collision",
+          "left": "Collision",
+          "right": "Two keys with the same home slot"
+        }
+      ]
+    }
+  ],
+  "remedial": {
+    "id": "hash-collisions-remedial",
+    "conceptId": "hash-collisions",
+    "role": "remedial",
+    "format": "explainer",
+    "title": "From key to slot",
+    "scenes": [
+      {
+        "kind": "hook",
+        "alt": "Title card: Where does 31 live? Follow one key through the machinery.",
+        "headline": "Where does 31 live?",
+        "sub": "Follow one key through the machinery.",
+        "beats": [
+          {
+            "say": "Follow one key, 31, from arithmetic to answer."
+          }
+        ]
+      },
+      {
+        "kind": "graph",
+        "alt": "Flow: key 31 goes to the hash k mod 7, then to slot 3, which already holds 10, so 31 joins the chain.",
+        "title": "One lookup",
+        "nodes": [
+          {
+            "id": "key",
+            "label": "key 31",
+            "shape": "round",
+            "tone": "b",
+            "col": 1,
+            "row": 0
+          },
+          {
+            "id": "hash",
+            "label": "k mod 7",
+            "sub": "hash function",
+            "shape": "box",
+            "col": 1,
+            "row": 1
+          },
+          {
+            "id": "slot",
+            "label": "slot 3",
+            "shape": "cylinder",
+            "tone": "a",
+            "col": 1,
+            "row": 2
+          },
+          {
+            "id": "first",
+            "label": "10",
+            "sub": "already there",
+            "shape": "box",
+            "col": 0,
+            "row": 3
+          },
+          {
+            "id": "second",
+            "label": "31",
+            "sub": "added to the chain",
+            "shape": "box",
+            "tone": "b",
+            "col": 2,
+            "row": 3
+          }
+        ],
+        "edges": [
+          {
+            "id": "e1",
+            "from": "key",
+            "to": "hash"
+          },
+          {
+            "id": "e2",
+            "from": "hash",
+            "to": "slot",
+            "label": "gives 3"
+          },
+          {
+            "id": "e3",
+            "from": "slot",
+            "to": "first",
+            "label": "chain"
+          },
+          {
+            "id": "e4",
+            "from": "first",
+            "to": "second",
+            "label": "next"
+          }
+        ],
+        "beats": [
+          {
+            "say": "Hand the key to the hash function.",
+            "show": [
+              "key",
+              "hash",
+              "e1"
+            ],
+            "flow": [
+              "e1"
+            ]
+          },
+          {
+            "say": "31 mod 7 is 3, so only slot 3 matters.",
+            "show": [
+              "slot",
+              "e2"
+            ],
+            "flow": [
+              "e2"
+            ],
+            "highlight": [
+              "slot"
+            ]
+          },
+          {
+            "say": "10 got there first, which is a collision.",
+            "show": [
+              "first",
+              "e3"
+            ],
+            "highlight": [
+              "first"
+            ]
+          },
+          {
+            "say": "So 31 joins the same list.",
+            "show": [
+              "second",
+              "e4"
+            ],
+            "flow": [
+              "e4"
+            ],
+            "highlight": [
+              "second"
+            ]
+          },
+          {
+            "say": "A lookup compares against these two keys and no others.",
+            "highlight": [
+              "first",
+              "second"
+            ]
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "text": "A hash function turns a key into a slot number.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-2-hashing.pptx#A hash function turns a key into",
+            "quote": "A hash function turns a key into a slot number, for example h(k) = k mod 7."
+          }
+        ]
+      },
+      {
+        "text": "A chaining lookup compares only against keys in one list.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-2-hashing.pptx#A lookup hashes the key and then",
+            "quote": "A lookup hashes the key and then compares only against the keys in that one list."
+          }
+        ]
+      }
+    ],
+    "deeper": {
+      "paragraphs": [
+        "The speed comes from never looking at the other slots. The only comparisons are against keys that happen to share this one."
+      ],
+      "evidence": [
+        {
+          "chunkId": "@lecture-2-hashing.pptx#A lookup hashes the key and then",
+          "quote": "A lookup hashes the key and then compares only against the keys in that one list."
+        }
+      ]
+    }
+  }
+}

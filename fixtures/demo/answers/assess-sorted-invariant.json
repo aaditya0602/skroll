@@ -1,0 +1,313 @@
+{
+  "questions": [
+    {
+      "id": "q-sorted-invariant-1",
+      "conceptId": "sorted-invariant",
+      "type": "mcq",
+      "difficulty": 2,
+      "prompt": "Which statement does binary search keep true on every pass?",
+      "rationale": "The range lo..hi never loses the target if the target exists.",
+      "evidence": [
+        {
+          "chunkId": "@lecture-1-search.md#The invariant is this: if the target",
+          "quote": "The invariant is this: if the target is in the list at all, it lies between positions lo and hi."
+        }
+      ],
+      "answer": "range",
+      "choices": [
+        {
+          "id": "range",
+          "text": "If the target is in the list, it is between lo and hi"
+        },
+        {
+          "id": "mid",
+          "text": "The target is at position mid",
+          "misconception": "mid is only the next place to look, not a promise about where the target is."
+        },
+        {
+          "id": "there",
+          "text": "The target is somewhere between lo and hi",
+          "misconception": "The invariant is conditional: the target may not be in the list at all."
+        },
+        {
+          "id": "left",
+          "text": "Everything left of lo is larger than the target",
+          "misconception": "In ascending order, what was discarded on the left is smaller than the target."
+        }
+      ]
+    },
+    {
+      "id": "q-sorted-invariant-2",
+      "conceptId": "sorted-invariant",
+      "type": "output",
+      "difficulty": 3,
+      "prompt": "What does this program print?",
+      "rationale": "Probes: position 3 (14), then 1 (5), then 2 (9, found).",
+      "evidence": [
+        {
+          "chunkId": "@lecture-1-search.md#Binary search looks at the middle item",
+          "quote": "Binary search looks at the middle item of the remaining range and throws away the half that cannot contain the target."
+        }
+      ],
+      "code": "a = [2, 5, 9, 14, 20, 27, 35]\nlo, hi, x = 0, len(a) - 1, 9\nwhile lo <= hi:\n    mid = (lo + hi) // 2\n    print(mid, end=' ')\n    if a[mid] == x:\n        break\n    if a[mid] < x:\n        lo = mid + 1\n    else:\n        hi = mid - 1",
+      "answer": "3 1 2"
+    },
+    {
+      "id": "q-sorted-invariant-3",
+      "conceptId": "sorted-invariant",
+      "type": "truefalse",
+      "difficulty": 1,
+      "prompt": "Binary search on an unsorted list may report that a present item is missing.",
+      "rationale": "A comparison can discard the side that actually holds the target.",
+      "evidence": [
+        {
+          "chunkId": "@lecture-1-search.md#On unsorted data binary search can report",
+          "quote": "On unsorted data binary search can report that an item is missing when it is in the list."
+        }
+      ],
+      "answer": true
+    },
+    {
+      "id": "q-sorted-invariant-4",
+      "conceptId": "sorted-invariant",
+      "type": "order",
+      "difficulty": 2,
+      "prompt": "Put one pass of the loop in order.",
+      "rationale": "Test the range, probe the middle, compare, then move one end.",
+      "evidence": [
+        {
+          "chunkId": "@lecture-1-search.md#Binary search looks at the middle item",
+          "quote": "Binary search looks at the middle item of the remaining range and throws away the half that cannot contain the target."
+        },
+        {
+          "chunkId": "@lecture-1-search.md#The loop stops when lo passes hi,",
+          "quote": "The loop stops when lo passes hi, which means the range is empty and the target is not present."
+        }
+      ],
+      "items": [
+        {
+          "id": "move",
+          "text": "Move lo or hi past the middle"
+        },
+        {
+          "id": "check",
+          "text": "Check that lo has not passed hi"
+        },
+        {
+          "id": "compare",
+          "text": "Compare the middle item with the target"
+        },
+        {
+          "id": "mid",
+          "text": "Compute the middle position"
+        }
+      ],
+      "answer": [
+        "check",
+        "mid",
+        "compare",
+        "move"
+      ]
+    }
+  ],
+  "remedial": {
+    "id": "sorted-invariant-remedial",
+    "conceptId": "sorted-invariant",
+    "role": "remedial",
+    "format": "misconception",
+    "title": "Ruled out means ruled out",
+    "scenes": [
+      {
+        "kind": "hook",
+        "alt": "Title card: Discarded items never come back. So each discard had better be justified.",
+        "headline": "Discarded items never come back.",
+        "sub": "So each discard had better be justified.",
+        "beats": [
+          {
+            "say": "Binary search never revisits what it throws away."
+          }
+        ]
+      },
+      {
+        "kind": "containers",
+        "alt": "Two boxes, still possible and ruled out. Numbers 3, 8, 12, 17, 23, 31, 44, 58 move to ruled out as a search for 12 proceeds.",
+        "title": "Searching for 12",
+        "containers": [
+          {
+            "id": "maybe",
+            "label": "Still possible",
+            "layout": "set"
+          },
+          {
+            "id": "gone",
+            "label": "Ruled out",
+            "layout": "set"
+          }
+        ],
+        "items": [
+          {
+            "id": "v3",
+            "label": "3",
+            "tone": "neutral"
+          },
+          {
+            "id": "v8",
+            "label": "8",
+            "tone": "neutral"
+          },
+          {
+            "id": "v12",
+            "label": "12",
+            "tone": "a"
+          },
+          {
+            "id": "v17",
+            "label": "17",
+            "tone": "neutral"
+          },
+          {
+            "id": "v23",
+            "label": "23",
+            "tone": "neutral"
+          },
+          {
+            "id": "v31",
+            "label": "31",
+            "tone": "neutral"
+          },
+          {
+            "id": "v44",
+            "label": "44",
+            "tone": "neutral"
+          },
+          {
+            "id": "v58",
+            "label": "58",
+            "tone": "neutral"
+          }
+        ],
+        "beats": [
+          {
+            "say": "At the start, every position is still possible.",
+            "place": {
+              "maybe": [
+                "v3",
+                "v8",
+                "v12",
+                "v17",
+                "v23",
+                "v31",
+                "v44",
+                "v58"
+              ],
+              "gone": []
+            },
+            "highlight": [],
+            "vars": {}
+          },
+          {
+            "say": "The middle is 17, above 12. In sorted order, everything after it is bigger still.",
+            "place": {
+              "maybe": [
+                "v3",
+                "v8",
+                "v12"
+              ],
+              "gone": [
+                "v17",
+                "v23",
+                "v31",
+                "v44",
+                "v58"
+              ]
+            },
+            "highlight": [],
+            "vars": {
+              "probe": "17"
+            }
+          },
+          {
+            "say": "Next the middle is 8, below 12, so 8 and 3 go.",
+            "place": {
+              "maybe": [
+                "v12"
+              ],
+              "gone": [
+                "v3",
+                "v8",
+                "v17",
+                "v23",
+                "v31",
+                "v44",
+                "v58"
+              ]
+            },
+            "highlight": [
+              "v3",
+              "v8"
+            ],
+            "vars": {
+              "probe": "8"
+            }
+          },
+          {
+            "say": "One candidate remains, and it is 12. The promise held throughout.",
+            "place": {
+              "maybe": [
+                "v12"
+              ],
+              "gone": [
+                "v3",
+                "v8",
+                "v17",
+                "v23",
+                "v31",
+                "v44",
+                "v58"
+              ]
+            },
+            "highlight": [
+              "v12"
+            ],
+            "vars": {
+              "probe": "12"
+            }
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "text": "A comparison on sorted data rules out a whole half.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-1-search.md#Sorted order is what lets one comparison",
+            "quote": "Sorted order is what lets one comparison rule out a whole half: if the middle item is smaller than the target, everything to its left is smaller too."
+          }
+        ]
+      },
+      {
+        "text": "A target that is present always lies in the remaining range.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-1-search.md#The invariant is this: if the target",
+            "quote": "The invariant is this: if the target is in the list at all, it lies between positions lo and hi."
+          }
+        ]
+      }
+    ],
+    "deeper": {
+      "paragraphs": [
+        "Picture two boxes. Items may move from possible to ruled out, never back. The method is correct only if the target is never moved."
+      ],
+      "evidence": [
+        {
+          "chunkId": "@lecture-1-search.md#The invariant is this: if the target",
+          "quote": "The invariant is this: if the target is in the list at all, it lies between positions lo and hi."
+        }
+      ]
+    }
+  }
+}

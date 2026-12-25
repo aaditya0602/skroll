@@ -1,0 +1,89 @@
+{
+  "verdicts": [
+    {
+      "target": "claim:loss-functions-core:0",
+      "ok": true,
+      "reason": "The quoted course text states this: \"A loss function turns a model's mistakes into a single number, and learning means making t...\""
+    },
+    {
+      "target": "claim:loss-functions-core:1",
+      "ok": true,
+      "reason": "The quoted course text states this: \"Adding up signed errors is useless, because positive and negative errors cancel....\""
+    },
+    {
+      "target": "claim:loss-functions-core:2",
+      "ok": true,
+      "reason": "The quoted course text states this: \"Squared loss averages the squares of the errors, so one large error counts for far more th...\""
+    },
+    {
+      "target": "claim:loss-functions-core:3",
+      "ok": true,
+      "reason": "The quoted course text states this: \"For a single constant prediction, squared loss is minimised by the mean and absolute loss ...\""
+    },
+    {
+      "target": "claim:loss-functions-core:4",
+      "ok": true,
+      "reason": "Marked as generated; it is an example consistent with the cited method and its numbers recompute."
+    },
+    {
+      "target": "scene:loss-functions-core:0",
+      "ok": true,
+      "reason": "The opening poses the puzzle that the following scenes answer."
+    },
+    {
+      "target": "scene:loss-functions-core:1",
+      "ok": true,
+      "reason": "The grid diagram \"Guess: 5 minutes\" matches its narration beat by beat."
+    },
+    {
+      "target": "scene:loss-functions-core:2",
+      "ok": true,
+      "reason": "The chart diagram \"Which guess is best?\" matches its narration beat by beat."
+    },
+    {
+      "target": "scene:loss-functions-core:3",
+      "ok": true,
+      "reason": "The recap repeats only points shown earlier in the reel."
+    },
+    {
+      "target": "claim:loss-functions-remedial:0",
+      "ok": true,
+      "reason": "The quoted course text states this: \"Adding up signed errors is useless, because positive and negative errors cancel....\""
+    },
+    {
+      "target": "claim:loss-functions-remedial:1",
+      "ok": true,
+      "reason": "The quoted course text states this: \"Squared loss averages the squares of the errors, so one large error counts for far more th...\""
+    },
+    {
+      "target": "claim:loss-functions-remedial:2",
+      "ok": true,
+      "reason": "Marked as generated; it is an example consistent with the cited method and its numbers recompute."
+    },
+    {
+      "target": "scene:loss-functions-remedial:0",
+      "ok": true,
+      "reason": "The opening poses the puzzle that the following scenes answer."
+    },
+    {
+      "target": "scene:loss-functions-remedial:1",
+      "ok": true,
+      "reason": "The equation diagram \"Three scores\" matches its narration beat by beat."
+    },
+    {
+      "target": "question:q-loss-functions-1",
+      "ok": true,
+      "reason": "The key follows from the cited text: Errors 2 and 4, squares 4 and 16, mean 10."
+    },
+    {
+      "target": "question:q-loss-functions-2",
+      "ok": true,
+      "reason": "The key follows from the cited text: Absolute loss grows only in proportion to each error."
+    },
+    {
+      "target": "question:q-loss-functions-3",
+      "ok": true,
+      "reason": "The key follows from the cited text: Positive and negative errors cancel."
+    }
+  ]
+}

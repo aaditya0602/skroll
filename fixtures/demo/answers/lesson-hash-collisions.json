@@ -1,0 +1,421 @@
+{
+  "reel": {
+    "id": "hash-collisions-core",
+    "conceptId": "hash-collisions",
+    "role": "core",
+    "format": "walkthrough",
+    "title": "Find it without looking",
+    "scenes": [
+      {
+        "kind": "hook",
+        "alt": "Title card: Find a key without searching. What if the key told you where it lives?",
+        "headline": "Find a key without searching.",
+        "sub": "What if the key told you where it lives?",
+        "beats": [
+          {
+            "say": "Binary search still looks around. A hash table just does arithmetic."
+          }
+        ]
+      },
+      {
+        "kind": "containers",
+        "alt": "Keys 10, 22, 31, 4, 15 and 28 placed into slots by k mod 7. Slot 1 holds 22 and 15, slot 3 holds 10 and 31.",
+        "title": "Chaining, h(k) = k mod 7",
+        "containers": [
+          {
+            "id": "s0",
+            "label": "slot 0",
+            "layout": "queue"
+          },
+          {
+            "id": "s1",
+            "label": "slot 1",
+            "layout": "queue"
+          },
+          {
+            "id": "s3",
+            "label": "slot 3",
+            "layout": "queue"
+          },
+          {
+            "id": "s4",
+            "label": "slot 4",
+            "layout": "queue"
+          }
+        ],
+        "items": [
+          {
+            "id": "k10",
+            "label": "10",
+            "tone": "neutral"
+          },
+          {
+            "id": "k22",
+            "label": "22",
+            "tone": "neutral"
+          },
+          {
+            "id": "k31",
+            "label": "31",
+            "tone": "b"
+          },
+          {
+            "id": "k4",
+            "label": "4",
+            "tone": "neutral"
+          },
+          {
+            "id": "k15",
+            "label": "15",
+            "tone": "neutral"
+          },
+          {
+            "id": "k28",
+            "label": "28",
+            "tone": "neutral"
+          }
+        ],
+        "beats": [
+          {
+            "say": "10 divided by 7 leaves 3, so 10 goes to slot 3.",
+            "place": {
+              "s0": [],
+              "s1": [],
+              "s3": [
+                "k10"
+              ],
+              "s4": []
+            },
+            "highlight": [
+              "k10"
+            ],
+            "vars": {
+              "10 mod 7": "3"
+            }
+          },
+          {
+            "say": "22 leaves 1, so it takes slot 1.",
+            "place": {
+              "s0": [],
+              "s1": [
+                "k22"
+              ],
+              "s3": [
+                "k10"
+              ],
+              "s4": []
+            },
+            "highlight": [
+              "k22"
+            ],
+            "vars": {
+              "22 mod 7": "1"
+            }
+          },
+          {
+            "say": "31 also leaves 3. That is a collision.",
+            "place": {
+              "s0": [],
+              "s1": [
+                "k22"
+              ],
+              "s3": [
+                "k10",
+                "k31"
+              ],
+              "s4": []
+            },
+            "highlight": [
+              "k31"
+            ],
+            "vars": {
+              "31 mod 7": "3"
+            }
+          },
+          {
+            "say": "Chaining shrugs and adds it to slot 3's list.",
+            "place": {
+              "s0": [],
+              "s1": [
+                "k22"
+              ],
+              "s3": [
+                "k10",
+                "k31"
+              ],
+              "s4": []
+            },
+            "highlight": [
+              "k10",
+              "k31"
+            ],
+            "vars": {
+              "chain length": "2"
+            }
+          },
+          {
+            "say": "4, 15 and 28 go to slots 4, 1 and 0.",
+            "place": {
+              "s0": [
+                "k28"
+              ],
+              "s1": [
+                "k22",
+                "k15"
+              ],
+              "s3": [
+                "k10",
+                "k31"
+              ],
+              "s4": [
+                "k4"
+              ]
+            },
+            "highlight": [
+              "k4",
+              "k15",
+              "k28"
+            ],
+            "vars": {}
+          }
+        ]
+      },
+      {
+        "kind": "grid",
+        "alt": "Seven-slot table under linear probing. 28 is in slot 0, 22 in 1, 15 in 2, 10 in 3, 31 in 4 and 4 in 5; slot 6 is empty.",
+        "title": "Same keys, linear probing",
+        "columns": [
+          "slot",
+          "key"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "0",
+              ""
+            ]
+          },
+          {
+            "cells": [
+              "1",
+              ""
+            ]
+          },
+          {
+            "cells": [
+              "2",
+              ""
+            ]
+          },
+          {
+            "cells": [
+              "3",
+              ""
+            ]
+          },
+          {
+            "cells": [
+              "4",
+              ""
+            ]
+          },
+          {
+            "cells": [
+              "5",
+              ""
+            ]
+          },
+          {
+            "cells": [
+              "6",
+              ""
+            ]
+          }
+        ],
+        "beats": [
+          {
+            "say": "Linear probing keeps one key per slot. 10 and 22 sit at home.",
+            "highlight": [
+              {
+                "row": 3
+              },
+              {
+                "row": 1
+              }
+            ],
+            "set": [
+              {
+                "row": 3,
+                "col": 1,
+                "value": "10"
+              },
+              {
+                "row": 1,
+                "col": 1,
+                "value": "22"
+              }
+            ]
+          },
+          {
+            "say": "31 finds slot 3 taken and moves on to slot 4.",
+            "highlight": [
+              {
+                "row": 3
+              },
+              {
+                "row": 4
+              }
+            ],
+            "set": [
+              {
+                "row": 4,
+                "col": 1,
+                "value": "31"
+              }
+            ]
+          },
+          {
+            "say": "That bumps 4 to slot 5. Then 15 lands in 2 and 28 in 0.",
+            "highlight": [
+              {
+                "row": 5
+              },
+              {
+                "row": 2
+              },
+              {
+                "row": 0
+              }
+            ],
+            "set": [
+              {
+                "row": 5,
+                "col": 1,
+                "value": "4"
+              },
+              {
+                "row": 2,
+                "col": 1,
+                "value": "15"
+              },
+              {
+                "row": 0,
+                "col": 1,
+                "value": "28"
+              }
+            ]
+          },
+          {
+            "say": "To find 31, start at slot 3 and follow the same path until a match or a gap.",
+            "highlight": [
+              {
+                "row": 3,
+                "col": 1
+              },
+              {
+                "row": 4,
+                "col": 1
+              }
+            ],
+            "set": []
+          }
+        ]
+      },
+      {
+        "kind": "recap",
+        "alt": "A hash computes the slot. Collisions are handled by chaining or by probing.",
+        "points": [
+          "The hash function computes the slot",
+          "Collisions: chain them or probe onward"
+        ],
+        "beats": [
+          {
+            "say": "Compute the slot, then check only what is there.",
+            "pointsShown": 1
+          },
+          {
+            "say": "Sharing is unavoidable, so every table needs a collision plan.",
+            "pointsShown": 2
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "text": "A hash table computes where a key belongs instead of searching.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-2-hashing.pptx#A hash table computes where a key",
+            "quote": "A hash table computes where a key belongs instead of searching for it."
+          }
+        ]
+      },
+      {
+        "text": "A collision is two different keys hashing to the same slot.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-2-hashing.pptx#A collision happens when two different keys",
+            "quote": "A collision happens when two different keys hash to the same slot."
+          }
+        ]
+      },
+      {
+        "text": "Chaining keeps a list in each slot.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-2-hashing.pptx#Chaining keeps a small list in each",
+            "quote": "Chaining keeps a small list in each slot and appends colliding keys to that list."
+          }
+        ]
+      },
+      {
+        "text": "Linear probing puts a colliding key in the next free slot, wrapping at the end.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-2-hashing.pptx#Linear probing puts a colliding key in",
+            "quote": "Linear probing puts a colliding key in the next free slot, wrapping around at the end."
+          }
+        ]
+      },
+      {
+        "text": "With keys 10, 22, 31, 4, 15, 28 and h(k) = k mod 7, the probing slots are 3, 1, 4, 5, 2 and 0.",
+        "origin": "generated",
+        "evidence": []
+      },
+      {
+        "text": "A probing lookup stops at the key or at an empty slot.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-2-hashing.pptx#A lookup follows the same path and",
+            "quote": "A lookup follows the same path and stops at the key or at an empty slot."
+          }
+        ]
+      }
+    ],
+    "deeper": {
+      "paragraphs": [
+        "Constant average time depends on two things: a hash function that spreads keys out, and enough spare room. The load factor, keys divided by slots, measures the second.",
+        "Deletion is the trap in probing. Emptying a slot can cut a path that another key relies on, so tables leave a deleted marker behind."
+      ],
+      "evidence": [
+        {
+          "chunkId": "@lecture-2-hashing.pptx#With a good hash function and spare",
+          "quote": "With a good hash function and spare room, a lookup takes constant time on average."
+        },
+        {
+          "chunkId": "@lecture-2-hashing.pptx#The load factor is the number of",
+          "quote": "The load factor is the number of keys divided by the number of slots."
+        },
+        {
+          "chunkId": "@lecture-2-hashing.pptx#Deleting a key by simply emptying its",
+          "quote": "Deleting a key by simply emptying its slot can cut a probe path, so tables mark it as deleted instead."
+        }
+      ]
+    }
+  }
+}

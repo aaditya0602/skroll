@@ -1,0 +1,315 @@
+{
+  "reel": {
+    "id": "gradient-descent-core",
+    "conceptId": "gradient-descent",
+    "role": "core",
+    "format": "walkthrough",
+    "title": "Walking downhill blind",
+    "scenes": [
+      {
+        "kind": "hook",
+        "alt": "Title card: Find the bottom without seeing it. You can only feel the slope underfoot.",
+        "headline": "Find the bottom without seeing it.",
+        "sub": "You can only feel the slope underfoot.",
+        "beats": [
+          {
+            "say": "You cannot see the valley, only feel which way the ground tilts."
+          }
+        ]
+      },
+      {
+        "kind": "chart",
+        "alt": "The loss (w - 3) squared, a bowl with its bottom at w = 3. A marker steps from w = 0 to 1.5, 2.25 and 2.625.",
+        "title": "L(w) = (w - 3)²",
+        "chart": "line",
+        "x": {
+          "label": "parameter w",
+          "min": 0,
+          "max": 6,
+          "ticks": [
+            {
+              "at": 0,
+              "label": "0"
+            },
+            {
+              "at": 3,
+              "label": "3"
+            },
+            {
+              "at": 6,
+              "label": "6"
+            }
+          ]
+        },
+        "y": {
+          "label": "loss L(w)",
+          "min": 0,
+          "max": 9,
+          "ticks": [
+            {
+              "at": 0,
+              "label": "0"
+            },
+            {
+              "at": 9,
+              "label": "9"
+            }
+          ]
+        },
+        "series": [
+          {
+            "id": "loss",
+            "label": "loss",
+            "tone": "a",
+            "points": [
+              [
+                0,
+                9
+              ],
+              [
+                0.5,
+                6.25
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                1.5,
+                2.25
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2.25,
+                0.5625
+              ],
+              [
+                2.5,
+                0.25
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                3.5,
+                0.25
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                4.5,
+                2.25
+              ],
+              [
+                5,
+                4
+              ],
+              [
+                5.5,
+                6.25
+              ],
+              [
+                6,
+                9
+              ]
+            ]
+          }
+        ],
+        "beats": [
+          {
+            "say": "Start at w = 0, where the loss is 9.",
+            "show": [
+              "loss"
+            ],
+            "highlight": [
+              "loss"
+            ],
+            "marker": {
+              "x": 0,
+              "y": 9,
+              "label": "w=0, L=9"
+            }
+          },
+          {
+            "say": "The slope there is minus 6: loss falls as w grows.",
+            "show": [
+              "loss"
+            ],
+            "highlight": [
+              "loss"
+            ],
+            "marker": {
+              "x": 0,
+              "y": 9,
+              "label": "slope -6"
+            }
+          },
+          {
+            "say": "Step against the slope with rate 0.25: w becomes 1.5.",
+            "show": [
+              "loss"
+            ],
+            "highlight": [
+              "loss"
+            ],
+            "marker": {
+              "x": 1.5,
+              "y": 2.25,
+              "label": "w=1.5, L=2.25"
+            }
+          },
+          {
+            "say": "Slope minus 3 now, so the step is smaller: 2.25.",
+            "show": [
+              "loss"
+            ],
+            "highlight": [
+              "loss"
+            ],
+            "marker": {
+              "x": 2.25,
+              "y": 0.5625,
+              "label": "w=2.25"
+            }
+          },
+          {
+            "say": "Again: 2.625. The distance to 3 keeps halving.",
+            "show": [
+              "loss"
+            ],
+            "highlight": [
+              "loss"
+            ],
+            "marker": {
+              "x": 2.625,
+              "y": 0.140625,
+              "label": "w=2.625"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "equation",
+        "alt": "The update rule: new w equals w minus rate times gradient; with gradient 2(w - 3), one step from 0 gives 1.5.",
+        "title": "The rule",
+        "beats": [
+          {
+            "say": "The whole method is one line: move against the gradient.",
+            "latex": "w_{new} = w - r \\, L'(w)"
+          },
+          {
+            "say": "For this bowl the gradient is 2 times w minus 3.",
+            "latex": "L'(w) = 2(w - 3)"
+          },
+          {
+            "say": "From zero: zero minus 0.25 times minus 6 gives 1.5.",
+            "latex": "0 - 0.25 \\times (-6) = 1.5"
+          },
+          {
+            "say": "At w = 3 the gradient is zero, so the walking stops.",
+            "latex": "L'(3) = 0",
+            "note": "minimum"
+          }
+        ]
+      },
+      {
+        "kind": "recap",
+        "alt": "Compute the slope, step against it, repeat until the slope is nearly zero.",
+        "points": [
+          "Step against the gradient",
+          "Steps shrink as the slope flattens"
+        ],
+        "beats": [
+          {
+            "say": "Feel the slope, step the other way, repeat.",
+            "pointsShown": 1
+          },
+          {
+            "say": "Near the bottom the ground flattens and the steps shrink unprompted.",
+            "pointsShown": 2
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "text": "The gradient points where the loss increases fastest.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-3-loss-and-gradients.docx#The gradient is the slope of the",
+            "quote": "The gradient is the slope of the loss: it points in the direction in which the loss increases fastest."
+          }
+        ]
+      },
+      {
+        "text": "Gradient descent subtracts the learning rate times the gradient.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-3-loss-and-gradients.docx#Gradient descent repeatedly takes a step against",
+            "quote": "Gradient descent repeatedly takes a step against the gradient: new w = w minus the learning rate times the gradient."
+          }
+        ]
+      },
+      {
+        "text": "For (w - 3)^2 the gradient is 2(w - 3), zero at w = 3.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-3-loss-and-gradients.docx#For the loss L(w) = (w -",
+            "quote": "For the loss L(w) = (w - 3)^2 the gradient is 2(w - 3), which is zero at the minimum w = 3."
+          }
+        ]
+      },
+      {
+        "text": "Steps shrink near a minimum because the slope is close to zero.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-3-loss-and-gradients.docx#The steps shrink by themselves near a",
+            "quote": "The steps shrink by themselves near a minimum, because the slope there is close to zero."
+          }
+        ]
+      },
+      {
+        "text": "From w = 0 with rate 0.25 the steps reach 1.5, 2.25 and 2.625.",
+        "origin": "generated",
+        "evidence": [
+          {
+            "chunkId": "@problem-set.md#Solution: the gradient is 2(w - 3).",
+            "quote": "Solution: the gradient is 2(w - 3). The steps give w = 1.5, then 2.25, then 2.625, and the distance to 3 halves every time."
+          }
+        ]
+      }
+    ],
+    "deeper": {
+      "paragraphs": [
+        "The minus sign matters. The gradient points uphill, so subtracting it goes downhill whether the slope is positive or negative.",
+        "With many parameters the gradient has one component for each, and every parameter takes its own step at the same time."
+      ],
+      "evidence": [
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#The gradient is the slope of the",
+          "quote": "The gradient is the slope of the loss: it points in the direction in which the loss increases fastest."
+        },
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#Gradient descent repeatedly takes a step against",
+          "quote": "Gradient descent repeatedly takes a step against the gradient: new w = w minus the learning rate times the gradient."
+        }
+      ]
+    },
+    "sim": {
+      "engine": "gradient-descent",
+      "prompt": "Choose a start and a rate. Predict the next step before you take it.",
+      "start": -1,
+      "rate": 0.25
+    }
+  }
+}

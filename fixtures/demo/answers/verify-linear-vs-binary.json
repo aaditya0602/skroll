@@ -1,0 +1,89 @@
+{
+  "verdicts": [
+    {
+      "target": "claim:linear-vs-binary-core:0",
+      "ok": true,
+      "reason": "The quoted course text states this: \"Linear search checks the items one at a time, from the start, until it finds the target or...\""
+    },
+    {
+      "target": "claim:linear-vs-binary-core:1",
+      "ok": true,
+      "reason": "The quoted course text states this: \"In the worst case linear search makes n comparisons on a list of n items....\""
+    },
+    {
+      "target": "claim:linear-vs-binary-core:2",
+      "ok": true,
+      "reason": "The quoted course text states this: \"Each probe cuts the remaining range at least in half, so the worst case is floor(log2 n) +...\""
+    },
+    {
+      "target": "claim:linear-vs-binary-core:3",
+      "ok": true,
+      "reason": "The quoted course text states this: \"For a list of 1,000,000 sorted items that is 20 probes, against 1,000,000 comparisons for ...\""
+    },
+    {
+      "target": "claim:linear-vs-binary-core:4",
+      "ok": true,
+      "reason": "Marked as generated; it is an example consistent with the cited method and its numbers recompute."
+    },
+    {
+      "target": "scene:linear-vs-binary-core:0",
+      "ok": true,
+      "reason": "The opening poses the puzzle that the following scenes answer."
+    },
+    {
+      "target": "scene:linear-vs-binary-core:1",
+      "ok": true,
+      "reason": "The array diagram \"Find 44\" matches its narration beat by beat."
+    },
+    {
+      "target": "scene:linear-vs-binary-core:2",
+      "ok": true,
+      "reason": "The chart diagram \"Worst case as the list grows\" matches its narration beat by beat."
+    },
+    {
+      "target": "scene:linear-vs-binary-core:3",
+      "ok": true,
+      "reason": "The recap repeats only points shown earlier in the reel."
+    },
+    {
+      "target": "claim:linear-vs-binary-remedial:0",
+      "ok": true,
+      "reason": "The quoted course text states this: \"Binary search looks at the middle item of the remaining range and throws away the half tha...\""
+    },
+    {
+      "target": "claim:linear-vs-binary-remedial:1",
+      "ok": true,
+      "reason": "The quoted course text states this: \"It asks nothing of the data: the list may be in any order....\""
+    },
+    {
+      "target": "claim:linear-vs-binary-remedial:2",
+      "ok": true,
+      "reason": "The quoted course text states this: \"Sorting costs extra work up front, so binary search pays off when you search the same data...\""
+    },
+    {
+      "target": "scene:linear-vs-binary-remedial:0",
+      "ok": true,
+      "reason": "The opening poses the puzzle that the following scenes answer."
+    },
+    {
+      "target": "scene:linear-vs-binary-remedial:1",
+      "ok": true,
+      "reason": "The compare diagram \"What one check buys\" matches its narration beat by beat."
+    },
+    {
+      "target": "question:q-linear-vs-binary-1",
+      "ok": true,
+      "reason": "The key follows from the cited text: floor(log2 1000) + 1 = 9 + 1 = 10."
+    },
+    {
+      "target": "question:q-linear-vs-binary-2",
+      "ok": true,
+      "reason": "The key follows from the cited text: One extra halving covers the doubling: 11 probes become 12."
+    },
+    {
+      "target": "question:q-linear-vs-binary-3",
+      "ok": true,
+      "reason": "The key follows from the cited text: It works on any order and can need n comparisons; it discards one item per comparison, not half."
+    }
+  ]
+}

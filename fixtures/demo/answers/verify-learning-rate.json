@@ -1,0 +1,89 @@
+{
+  "verdicts": [
+    {
+      "target": "claim:learning-rate-core:0",
+      "ok": true,
+      "reason": "The quoted course text states this: \"The learning rate sets how far each step goes....\""
+    },
+    {
+      "target": "claim:learning-rate-core:1",
+      "ok": true,
+      "reason": "The quoted course text states this: \"If the rate is too small, progress is correct but slow....\""
+    },
+    {
+      "target": "claim:learning-rate-core:2",
+      "ok": true,
+      "reason": "The quoted course text states this: \"If the rate is too large, each step overshoots the minimum and the loss can grow without b...\""
+    },
+    {
+      "target": "claim:learning-rate-core:3",
+      "ok": true,
+      "reason": "The quoted course text states this: \"For L(w) = (w - 3)^2 each step multiplies the distance to 3 by 1 - 2r, where r is the lear...\""
+    },
+    {
+      "target": "claim:learning-rate-core:4",
+      "ok": true,
+      "reason": "Marked as generated; it is an example consistent with the cited method and its numbers recompute."
+    },
+    {
+      "target": "scene:learning-rate-core:0",
+      "ok": true,
+      "reason": "The opening poses the puzzle that the following scenes answer."
+    },
+    {
+      "target": "scene:learning-rate-core:1",
+      "ok": true,
+      "reason": "The chart diagram \"Three learning rates\" matches its narration beat by beat."
+    },
+    {
+      "target": "scene:learning-rate-core:2",
+      "ok": true,
+      "reason": "The grid diagram \"Distance multiplier 1 - 2r\" matches its narration beat by beat."
+    },
+    {
+      "target": "scene:learning-rate-core:3",
+      "ok": true,
+      "reason": "The recap repeats only points shown earlier in the reel."
+    },
+    {
+      "target": "claim:learning-rate-remedial:0",
+      "ok": true,
+      "reason": "The quoted course text states this: \"For L(w) = (w - 3)^2 each step multiplies the distance to 3 by 1 - 2r, where r is the lear...\""
+    },
+    {
+      "target": "claim:learning-rate-remedial:1",
+      "ok": true,
+      "reason": "The quoted course text states this: \"If the rate is too small, progress is correct but slow....\""
+    },
+    {
+      "target": "claim:learning-rate-remedial:2",
+      "ok": true,
+      "reason": "Marked as generated; it is an example consistent with the cited method and its numbers recompute."
+    },
+    {
+      "target": "scene:learning-rate-remedial:0",
+      "ok": true,
+      "reason": "The opening poses the puzzle that the following scenes answer."
+    },
+    {
+      "target": "scene:learning-rate-remedial:1",
+      "ok": true,
+      "reason": "The timeline diagram \"Steps to arrive\" matches its narration beat by beat."
+    },
+    {
+      "target": "question:q-learning-rate-1",
+      "ok": true,
+      "reason": "The key follows from the cited text: It halves each step: 4, 2, 1."
+    },
+    {
+      "target": "question:q-learning-rate-2",
+      "ok": true,
+      "reason": "The key follows from the cited text: A growing loss is the signature of overshooting."
+    },
+    {
+      "target": "question:q-learning-rate-3",
+      "ok": true,
+      "reason": "The key follows from the cited text: The size of 1 - 2r must be below 1, so 0 < r < 1."
+    }
+  ]
+}

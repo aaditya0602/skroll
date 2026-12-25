@@ -1,5 +1,5 @@
 /** Public surface of the engine. CLI and MCP call only this. */
-import type { CourseBundle, Stage } from "../schema/index.ts";
+import type { Concept, CourseBundle, Objective, Stage, Unit } from "../schema/index.ts";
 
 export class SkrollError extends Error {
   readonly code: string;
@@ -67,6 +67,18 @@ export interface CourseStatus {
   missingObjectives: { id: string; text: string }[];
 }
 
+export type TaskStatus = "blocked" | "ready" | "leased" | "accepted" | "needs_review";
+
+/** The course plan as accepted so far. Available before any build, so the user can approve it. */
+export interface CoursePlan {
+  title: string;
+  units: Unit[];
+  objectives: Objective[];
+  concepts: Concept[];
+  /** `subject` is the unit id for concepts tasks, the concept id for later stages, null for outline. */
+  tasks: { taskId: string; stage: Stage; subject: string | null; status: TaskStatus; errors: string[] }[];
+}
+
 export interface BuildResult {
   version: number;
   dir: string; // folder with index.html, course.json, audio/
@@ -80,9 +92,15 @@ export interface Engine {
   createCourse(o: CreateOptions): Promise<{ courseId: string; docs: DocReport[] }>;
   listCourses(): { courseId: string; title: string; version: number }[];
   status(courseId: string): CourseStatus;
+  plan(courseId: string): CoursePlan;
+  /** Folder of the latest good build. Throws SkrollError when there is none. */
+  buildDir(courseId: string): string;
   search(courseId: string, query: string, limit?: number): SearchHit[];
-  /** Up to `max` ready tasks, leased together. Empty when nothing is ready. */
-  nextTasks(courseId: string, max?: number, unitId?: string): TaskPacket[];
+  /**
+   * Up to `max` ready tasks, leased together. Empty when nothing is ready.
+   * `stage` lets a specialist agent pull only its own kind of work, so several can run in parallel.
+   */
+  nextTasks(courseId: string, max?: number, unitId?: string, stage?: Stage): TaskPacket[];
   submit(courseId: string, taskId: string, result: unknown): SubmitResult;
   /** Reviewer decision for a needs_review task or an accepted plan item. */
   reopen(courseId: string, taskId: string, feedback: string): void;

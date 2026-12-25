@@ -1,0 +1,209 @@
+{
+  "questions": [
+    {
+      "id": "q-linear-vs-binary-1",
+      "conceptId": "linear-vs-binary",
+      "type": "numeric",
+      "difficulty": 1,
+      "prompt": "A sorted list has 1,000 items. What is the largest number of probes binary search can need?",
+      "rationale": "floor(log2 1000) + 1 = 9 + 1 = 10.",
+      "evidence": [
+        {
+          "chunkId": "@lecture-1-search.md#Each probe cuts the remaining range at",
+          "quote": "Each probe cuts the remaining range at least in half, so the worst case is floor(log2 n) + 1 probes."
+        }
+      ],
+      "answer": 10,
+      "tolerance": 0,
+      "unit": "probes"
+    },
+    {
+      "id": "q-linear-vs-binary-2",
+      "conceptId": "linear-vs-binary",
+      "type": "mcq",
+      "difficulty": 1,
+      "prompt": "A sorted list doubles from 1,024 to 2,048 items. What happens to binary search's worst case?",
+      "rationale": "One extra halving covers the doubling: 11 probes become 12.",
+      "evidence": [
+        {
+          "chunkId": "@lecture-1-search.md#Each probe cuts the remaining range at",
+          "quote": "Each probe cuts the remaining range at least in half, so the worst case is floor(log2 n) + 1 probes."
+        }
+      ],
+      "answer": "one-more",
+      "choices": [
+        {
+          "id": "one-more",
+          "text": "It grows by one probe"
+        },
+        {
+          "id": "double",
+          "text": "It doubles",
+          "misconception": "You treated binary search like linear search, where work grows with the number of items."
+        },
+        {
+          "id": "same",
+          "text": "It does not change at all",
+          "misconception": "A logarithm grows slowly, but it still grows."
+        },
+        {
+          "id": "half",
+          "text": "It halves",
+          "misconception": "Each probe halves the range; a bigger list does not make the search cheaper."
+        }
+      ]
+    },
+    {
+      "id": "q-linear-vs-binary-3",
+      "conceptId": "linear-vs-binary",
+      "type": "multi",
+      "difficulty": 2,
+      "prompt": "Which statements are true of linear search?",
+      "rationale": "It works on any order and can need n comparisons; it discards one item per comparison, not half.",
+      "evidence": [
+        {
+          "chunkId": "@lecture-1-search.md#It asks nothing of the data: the",
+          "quote": "It asks nothing of the data: the list may be in any order."
+        },
+        {
+          "chunkId": "@lecture-1-search.md#In the worst case linear search makes",
+          "quote": "In the worst case linear search makes n comparisons on a list of n items."
+        }
+      ],
+      "answers": [
+        "any-order",
+        "n"
+      ],
+      "choices": [
+        {
+          "id": "any-order",
+          "text": "It works on unsorted data"
+        },
+        {
+          "id": "n",
+          "text": "It can need as many comparisons as there are items"
+        },
+        {
+          "id": "halves",
+          "text": "Each comparison rules out half the list",
+          "misconception": "That is binary search; a linear check rules out only the item checked."
+        },
+        {
+          "id": "sorted",
+          "text": "It only works on sorted data",
+          "misconception": "You carried binary search's requirement over to linear search."
+        }
+      ]
+    }
+  ],
+  "remedial": {
+    "id": "linear-vs-binary-remedial",
+    "conceptId": "linear-vs-binary",
+    "role": "remedial",
+    "format": "comparison",
+    "title": "Two searches side by side",
+    "scenes": [
+      {
+        "kind": "hook",
+        "alt": "Title card: One item gone, or half? What each comparison buys you.",
+        "headline": "One item gone, or half?",
+        "sub": "What each comparison buys you.",
+        "beats": [
+          {
+            "say": "The difference is how much each look throws away."
+          }
+        ]
+      },
+      {
+        "kind": "compare",
+        "alt": "Table comparing linear and binary search: data needed, what one check removes, and worst case for 1024 items (1024 against 11).",
+        "title": "What one check buys",
+        "left": "Linear",
+        "right": "Binary",
+        "rows": [
+          {
+            "aspect": "Data needed",
+            "left": "any order",
+            "right": "sorted"
+          },
+          {
+            "aspect": "One check removes",
+            "left": "1 item",
+            "right": "half of what is left"
+          },
+          {
+            "aspect": "Worst, 1024 items",
+            "left": "1024 checks",
+            "right": "11 probes"
+          },
+          {
+            "aspect": "Worth it when",
+            "left": "you search once or twice",
+            "right": "you search many times"
+          }
+        ],
+        "beats": [
+          {
+            "say": "Start with what each method demands of the data.",
+            "rowsShown": 1
+          },
+          {
+            "say": "One linear check removes one item. One probe removes half.",
+            "rowsShown": 2
+          },
+          {
+            "say": "On 1,024 items, that is 1,024 checks against 11 probes.",
+            "rowsShown": 3
+          },
+          {
+            "say": "Sorting costs effort up front, so it pays off with repeated searches.",
+            "rowsShown": 4
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "text": "Binary search throws away the half that cannot contain the target.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-1-search.md#Binary search looks at the middle item",
+            "quote": "Binary search looks at the middle item of the remaining range and throws away the half that cannot contain the target."
+          }
+        ]
+      },
+      {
+        "text": "Linear search works on data in any order.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-1-search.md#It asks nothing of the data: the",
+            "quote": "It asks nothing of the data: the list may be in any order."
+          }
+        ]
+      },
+      {
+        "text": "Binary search pays off when the same data is searched many times.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-1-search.md#Sorting costs extra work up front, so",
+            "quote": "Sorting costs extra work up front, so binary search pays off when you search the same data many times."
+          }
+        ]
+      }
+    ],
+    "deeper": {
+      "paragraphs": [
+        "Think of each comparison as a purchase. Linear search buys the removal of one candidate; binary search buys the removal of half of them for the same price."
+      ],
+      "evidence": [
+        {
+          "chunkId": "@lecture-1-search.md#Binary search looks at the middle item",
+          "quote": "Binary search looks at the middle item of the remaining range and throws away the half that cannot contain the target."
+        }
+      ]
+    }
+  }
+}

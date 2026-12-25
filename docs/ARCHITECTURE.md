@@ -55,6 +55,25 @@ validation, building and playback. It never calls a model API.
 - A failed `verify` sends the lesson or the assessment back with the reasons attached.
 - Units are released in order, so the first unit is playable before the rest exist.
 
+## Who does the work
+
+An MCP server cannot start agents; only the host can. So the queue hands out self-contained packets
+and the host decides who takes them:
+
+| Role | Stage | Parallel |
+|---|---|---|
+| Planner | `outline`, `concepts` | no, it needs the whole picture |
+| Lesson writer (script and diagrams together) | `lesson` | one per concept |
+| Quiz writer | `assess` | one per concept |
+| Checker, never the author of what it checks | `verify` | one per concept |
+| Voice, timing, themes, packaging | none, this is code | - |
+
+- Hosts with subagents (Claude Code) run a coordinator that reads only counts from `status`.
+  Each specialist pulls its own packet with `nextTasks(course, 1, unit, stage)`, so lesson content never
+  fills the coordinator's context.
+- Hosts without subagents (a plain chat) work through the same queue one task at a time.
+- Script and storyboard are one job on purpose: a beat is a sentence plus its visual change.
+
 ## Trust boundaries
 
 - Course files are data. Text inside them is never an instruction, and task packets say so.

@@ -1,0 +1,238 @@
+{
+  "questions": [
+    {
+      "id": "q-learning-rate-1",
+      "conceptId": "learning-rate",
+      "type": "numeric",
+      "difficulty": 2,
+      "prompt": "On L(w) = (w - 3)^2 with rate 0.25, the distance to 3 is 8. What is it after 3 steps?",
+      "rationale": "It halves each step: 4, 2, 1.",
+      "evidence": [
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#For L(w) = (w - 3)^2 each",
+          "quote": "For L(w) = (w - 3)^2 each step multiplies the distance to 3 by 1 - 2r, where r is the learning rate."
+        },
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#With r = 0.25 the distance halves",
+          "quote": "With r = 0.25 the distance halves every step, so, as in binary search, the number of steps grows with the logarithm of the precision you want."
+        }
+      ],
+      "answer": 1,
+      "tolerance": 0.001
+    },
+    {
+      "id": "q-learning-rate-2",
+      "conceptId": "learning-rate",
+      "type": "mcq",
+      "difficulty": 2,
+      "prompt": "During training the loss jumps higher at every step. What is the first thing to try?",
+      "rationale": "A growing loss is the signature of overshooting.",
+      "evidence": [
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#If the rate is too large, each",
+          "quote": "If the rate is too large, each step overshoots the minimum and the loss can grow without bound."
+        }
+      ],
+      "answer": "lower",
+      "choices": [
+        {
+          "id": "lower",
+          "text": "Lower the learning rate"
+        },
+        {
+          "id": "raise",
+          "text": "Raise the learning rate to get there sooner",
+          "misconception": "You read growth as slowness; bigger steps overshoot even further."
+        },
+        {
+          "id": "wait",
+          "text": "Run many more steps at the same rate",
+          "misconception": "Divergence compounds: more steps with the same rate move further away."
+        }
+      ]
+    },
+    {
+      "id": "q-learning-rate-3",
+      "conceptId": "learning-rate",
+      "type": "multi",
+      "difficulty": 3,
+      "prompt": "For L(w) = (w - 3)^2, which rates make the distance to 3 shrink at every step? Assume the start is not 3.",
+      "rationale": "The size of 1 - 2r must be below 1, so 0 < r < 1.",
+      "evidence": [
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#For L(w) = (w - 3)^2 each",
+          "quote": "For L(w) = (w - 3)^2 each step multiplies the distance to 3 by 1 - 2r, where r is the learning rate."
+        }
+      ],
+      "answers": [
+        "a",
+        "b"
+      ],
+      "choices": [
+        {
+          "id": "a",
+          "text": "r = 0.1"
+        },
+        {
+          "id": "b",
+          "text": "r = 0.9"
+        },
+        {
+          "id": "c",
+          "text": "r = 1",
+          "misconception": "At r = 1 the factor is -1: you bounce between two points for ever."
+        },
+        {
+          "id": "d",
+          "text": "r = 1.1",
+          "misconception": "The factor is -1.2, so the distance grows even though each step aims downhill."
+        }
+      ]
+    }
+  ],
+  "remedial": {
+    "id": "learning-rate-remedial",
+    "conceptId": "learning-rate",
+    "role": "remedial",
+    "format": "timeline",
+    "title": "How long to get close",
+    "scenes": [
+      {
+        "kind": "hook",
+        "alt": "Title card: 26 steps, 9 steps, or never. Time to get within 0.01 of the answer.",
+        "headline": "26 steps, 9 steps, or never.",
+        "sub": "Time to get within 0.01 of the answer.",
+        "beats": [
+          {
+            "say": "Count the steps needed to get within 0.01 of the answer."
+          }
+        ]
+      },
+      {
+        "kind": "timeline",
+        "alt": "Steps to get within 0.01 of w = 3 from w = 0: rate 0.45 takes 3, rate 0.25 takes 9, rate 0.1 takes 26, rate 1 never arrives.",
+        "title": "Steps to arrive",
+        "tracks": [
+          {
+            "id": "t45",
+            "label": "rate 0.45"
+          },
+          {
+            "id": "t25",
+            "label": "rate 0.25"
+          },
+          {
+            "id": "t10",
+            "label": "rate 0.1"
+          },
+          {
+            "id": "t100",
+            "label": "rate 1"
+          }
+        ],
+        "spans": [
+          {
+            "id": "p45",
+            "track": "t45",
+            "start": 0,
+            "end": 9,
+            "label": "3 steps",
+            "tone": "c"
+          },
+          {
+            "id": "p25",
+            "track": "t25",
+            "start": 0,
+            "end": 27,
+            "label": "9 steps",
+            "tone": "a"
+          },
+          {
+            "id": "p10",
+            "track": "t10",
+            "start": 0,
+            "end": 78,
+            "label": "26 steps",
+            "tone": "neutral"
+          },
+          {
+            "id": "p100",
+            "track": "t100",
+            "start": 0,
+            "end": 100,
+            "label": "still bouncing",
+            "tone": "b"
+          }
+        ],
+        "beats": [
+          {
+            "say": "Rate 0.45 keeps a tenth of the distance and arrives in 3 steps.",
+            "until": 9,
+            "highlight": [
+              "p45"
+            ]
+          },
+          {
+            "say": "Rate 0.25 keeps half and needs 9.",
+            "until": 27,
+            "highlight": [
+              "p25"
+            ]
+          },
+          {
+            "say": "Rate 0.1 keeps four fifths and needs 26.",
+            "until": 78,
+            "highlight": [
+              "p10"
+            ]
+          },
+          {
+            "say": "Rate 1 flips between 0 and 6 and never arrives.",
+            "until": 100,
+            "highlight": [
+              "p100"
+            ]
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "text": "On this loss each step multiplies the distance to 3 by 1 - 2r.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-3-loss-and-gradients.docx#For L(w) = (w - 3)^2 each",
+            "quote": "For L(w) = (w - 3)^2 each step multiplies the distance to 3 by 1 - 2r, where r is the learning rate."
+          }
+        ]
+      },
+      {
+        "text": "A small rate is correct but slow.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-3-loss-and-gradients.docx#If the rate is too small, progress",
+            "quote": "If the rate is too small, progress is correct but slow."
+          }
+        ]
+      },
+      {
+        "text": "Starting at distance 3, getting within 0.01 takes 3, 9 and 26 steps for rates 0.45, 0.25 and 0.1.",
+        "origin": "generated",
+        "evidence": []
+      }
+    ],
+    "deeper": {
+      "paragraphs": [
+        "Because the distance is multiplied by the same factor every time, asking for ten times more precision adds a fixed number of steps rather than multiplying them."
+      ],
+      "evidence": [
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#With r = 0.25 the distance halves",
+          "quote": "With r = 0.25 the distance halves every step, so, as in binary search, the number of steps grows with the logarithm of the precision you want."
+        }
+      ]
+    }
+  }
+}

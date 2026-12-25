@@ -1,0 +1,441 @@
+{
+  "reel": {
+    "id": "linear-vs-binary-core",
+    "conceptId": "linear-vs-binary",
+    "role": "core",
+    "format": "walkthrough",
+    "title": "Seven checks or three",
+    "scenes": [
+      {
+        "kind": "hook",
+        "alt": "Title card: A million items. Twenty looks. How can a search skip almost everything?",
+        "headline": "A million items. Twenty looks.",
+        "sub": "How can a search skip almost everything?",
+        "beats": [
+          {
+            "say": "A sorted list holds a million numbers. Twenty looks are enough."
+          }
+        ]
+      },
+      {
+        "kind": "array",
+        "alt": "Eight sorted numbers 3, 8, 12, 17, 23, 31, 44, 58. Linear search walks to 44 in seven comparisons; binary search probes 17, 31 and 44.",
+        "title": "Find 44",
+        "items": [
+          {
+            "id": "v3",
+            "label": "3"
+          },
+          {
+            "id": "v8",
+            "label": "8"
+          },
+          {
+            "id": "v12",
+            "label": "12"
+          },
+          {
+            "id": "v17",
+            "label": "17"
+          },
+          {
+            "id": "v23",
+            "label": "23"
+          },
+          {
+            "id": "v31",
+            "label": "31"
+          },
+          {
+            "id": "v44",
+            "label": "44"
+          },
+          {
+            "id": "v58",
+            "label": "58"
+          }
+        ],
+        "beats": [
+          {
+            "say": "Find 44 among eight sorted numbers.",
+            "order": [
+              "v3",
+              "v8",
+              "v12",
+              "v17",
+              "v23",
+              "v31",
+              "v44",
+              "v58"
+            ],
+            "pointers": {},
+            "highlight": [],
+            "dim": []
+          },
+          {
+            "say": "Linear search starts at the front: is it 3? No.",
+            "order": [
+              "v3",
+              "v8",
+              "v12",
+              "v17",
+              "v23",
+              "v31",
+              "v44",
+              "v58"
+            ],
+            "pointers": {
+              "i": 0
+            },
+            "highlight": [
+              "v3"
+            ],
+            "dim": []
+          },
+          {
+            "say": "It plods on, and 44 turns up on the seventh comparison.",
+            "order": [
+              "v3",
+              "v8",
+              "v12",
+              "v17",
+              "v23",
+              "v31",
+              "v44",
+              "v58"
+            ],
+            "pointers": {
+              "i": 6
+            },
+            "highlight": [
+              "v44"
+            ],
+            "dim": [
+              "v3",
+              "v8",
+              "v12",
+              "v17",
+              "v23",
+              "v31"
+            ]
+          },
+          {
+            "say": "Binary search looks in the middle instead and finds 17.",
+            "order": [
+              "v3",
+              "v8",
+              "v12",
+              "v17",
+              "v23",
+              "v31",
+              "v44",
+              "v58"
+            ],
+            "pointers": {
+              "lo": 0,
+              "mid": 3,
+              "hi": 7
+            },
+            "highlight": [
+              "v17"
+            ],
+            "dim": []
+          },
+          {
+            "say": "17 is too small, so 17 and everything left of it goes.",
+            "order": [
+              "v3",
+              "v8",
+              "v12",
+              "v17",
+              "v23",
+              "v31",
+              "v44",
+              "v58"
+            ],
+            "pointers": {
+              "lo": 4,
+              "hi": 7
+            },
+            "highlight": [],
+            "dim": [
+              "v3",
+              "v8",
+              "v12",
+              "v17"
+            ]
+          },
+          {
+            "say": "The new middle is 31. Still too small.",
+            "order": [
+              "v3",
+              "v8",
+              "v12",
+              "v17",
+              "v23",
+              "v31",
+              "v44",
+              "v58"
+            ],
+            "pointers": {
+              "lo": 4,
+              "mid": 5,
+              "hi": 7
+            },
+            "highlight": [
+              "v31"
+            ],
+            "dim": [
+              "v3",
+              "v8",
+              "v12",
+              "v17"
+            ]
+          },
+          {
+            "say": "Next middle: 44. Found on the third probe.",
+            "order": [
+              "v3",
+              "v8",
+              "v12",
+              "v17",
+              "v23",
+              "v31",
+              "v44",
+              "v58"
+            ],
+            "pointers": {
+              "lo": 6,
+              "mid": 6,
+              "hi": 7
+            },
+            "highlight": [
+              "v44"
+            ],
+            "dim": [
+              "v3",
+              "v8",
+              "v12",
+              "v17",
+              "v23",
+              "v31"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "chart",
+        "alt": "Worst-case comparisons against list size. Linear search rises in a straight line to 1024; binary search stays near the bottom, reaching 11.",
+        "title": "Worst case as the list grows",
+        "chart": "line",
+        "x": {
+          "label": "items in the list",
+          "min": 0,
+          "max": 1024,
+          "ticks": [
+            {
+              "at": 16,
+              "label": "16"
+            },
+            {
+              "at": 256,
+              "label": "256"
+            },
+            {
+              "at": 1024,
+              "label": "1024"
+            }
+          ]
+        },
+        "y": {
+          "label": "worst-case checks",
+          "min": 0,
+          "max": 1024,
+          "ticks": [
+            {
+              "at": 0,
+              "label": "0"
+            },
+            {
+              "at": 512,
+              "label": "512"
+            },
+            {
+              "at": 1024,
+              "label": "1024"
+            }
+          ]
+        },
+        "series": [
+          {
+            "id": "linear",
+            "label": "linear search",
+            "tone": "b",
+            "points": [
+              [
+                16,
+                16
+              ],
+              [
+                64,
+                64
+              ],
+              [
+                256,
+                256
+              ],
+              [
+                1024,
+                1024
+              ]
+            ]
+          },
+          {
+            "id": "binary",
+            "label": "binary search",
+            "tone": "a",
+            "points": [
+              [
+                16,
+                5
+              ],
+              [
+                64,
+                7
+              ],
+              [
+                256,
+                9
+              ],
+              [
+                1024,
+                11
+              ]
+            ]
+          }
+        ],
+        "beats": [
+          {
+            "say": "Linear search's worst case grows in step with the list.",
+            "show": [
+              "linear"
+            ],
+            "highlight": [
+              "linear"
+            ]
+          },
+          {
+            "say": "Binary search barely leaves the floor: 1,024 items need 11 probes.",
+            "show": [
+              "linear",
+              "binary"
+            ],
+            "highlight": [
+              "binary"
+            ],
+            "marker": {
+              "x": 1024,
+              "y": 11,
+              "label": "11 probes"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "recap",
+        "alt": "Two costs: linear search n comparisons, binary search floor of log base 2 of n, plus 1, probes, on sorted data.",
+        "points": [
+          "Linear: up to n checks, any order",
+          "Binary: about log2 n probes, sorted only"
+        ],
+        "beats": [
+          {
+            "say": "Linear search takes any list, but may check every item.",
+            "pointsShown": 1
+          },
+          {
+            "say": "Binary search needs sorted data and repays it handsomely.",
+            "pointsShown": 2
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "text": "Linear search checks items one at a time from the start.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-1-search.md#Linear search checks the items one at",
+            "quote": "Linear search checks the items one at a time, from the start, until it finds the target or runs out of items."
+          }
+        ]
+      },
+      {
+        "text": "On n items, linear search makes n comparisons in the worst case.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-1-search.md#In the worst case linear search makes",
+            "quote": "In the worst case linear search makes n squared comparisons on a list of n items."
+          }
+        ]
+      },
+      {
+        "text": "Binary search needs at most floor(log2 n) + 1 probes.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-1-search.md#Each probe cuts the remaining range at",
+            "quote": "Each probe cuts the remaining range at least in half, so the worst case is floor(log2 n) + 1 probes."
+          }
+        ]
+      },
+      {
+        "text": "A sorted list of 1,000,000 items needs at most 20 probes.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-1-search.md#For a list of 1,000,000 sorted items",
+            "quote": "For a list of 1,000,000 sorted items that is 20 probes, against 1,000,000 comparisons for linear search."
+          }
+        ]
+      },
+      {
+        "text": "In the eight-number example, 44 takes seven comparisons linearly and three probes by halving.",
+        "origin": "generated",
+        "evidence": []
+      }
+    ],
+    "deeper": {
+      "paragraphs": [
+        "Halving is powerful because it compounds. One probe leaves at most half the list, two leave a quarter, and after twenty probes a million items are down to nothing left to check.",
+        "The catch is the word sorted. Sorting costs work of its own, so it pays off when the same data is searched many times."
+      ],
+      "evidence": [
+        {
+          "chunkId": "@lecture-1-search.md#Each probe cuts the remaining range at",
+          "quote": "Each probe cuts the remaining range at least in half, so the worst case is floor(log2 n) + 1 probes."
+        },
+        {
+          "chunkId": "@lecture-1-search.md#Sorting costs extra work up front, so",
+          "quote": "Sorting costs extra work up front, so binary search pays off when you search the same data many times."
+        }
+      ]
+    },
+    "sim": {
+      "engine": "binary-search",
+      "prompt": "Pick a target and predict each middle item before the search shows it.",
+      "values": [
+        3,
+        8,
+        12,
+        17,
+        23,
+        31,
+        44,
+        58
+      ]
+    }
+  }
+}

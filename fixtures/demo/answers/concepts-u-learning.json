@@ -1,0 +1,84 @@
+{
+  "concepts": [
+    {
+      "id": "loss-functions",
+      "unitId": "u-learning",
+      "objectiveIds": [
+        "o-loss"
+      ],
+      "title": "Loss functions",
+      "summary": "A loss scores mistakes with one number; squared and absolute loss favour different answers.",
+      "prerequisites": [],
+      "evidence": [
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#A loss function turns a model's mistakes",
+          "quote": "A loss function turns a model's mistakes into a single number, and learning means making that number smaller."
+        },
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#Squared loss averages the squares of the",
+          "quote": "Squared loss averages the squares of the errors, so one large error counts for far more than several small ones."
+        },
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#Absolute loss averages the sizes of the",
+          "quote": "Absolute loss averages the sizes of the errors, so it is much less disturbed by a single outlier."
+        }
+      ],
+      "difficulty": 1
+    },
+    {
+      "id": "gradient-descent",
+      "unitId": "u-learning",
+      "objectiveIds": [
+        "o-descent"
+      ],
+      "title": "Gradient descent",
+      "summary": "Repeatedly step against the slope of the loss until the slope is nearly zero.",
+      "prerequisites": [
+        "loss-functions"
+      ],
+      "evidence": [
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#The gradient is the slope of the",
+          "quote": "The gradient is the slope of the loss: it points in the direction in which the loss increases fastest."
+        },
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#Gradient descent repeatedly takes a step against",
+          "quote": "Gradient descent repeatedly takes a step against the gradient: new w = w minus the learning rate times the gradient."
+        },
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#For the loss L(w) = (w -",
+          "quote": "For the loss L(w) = (w - 3)^2 the gradient is 2(w - 3), which is zero at the minimum w = 3."
+        }
+      ],
+      "difficulty": 2
+    },
+    {
+      "id": "learning-rate",
+      "unitId": "u-learning",
+      "objectiveIds": [
+        "o-rate"
+      ],
+      "title": "The learning rate",
+      "summary": "The step size decides whether descent crawls, converges quickly, or blows up.",
+      "prerequisites": [
+        "gradient-descent",
+        "linear-vs-binary"
+      ],
+      "evidence": [
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#The learning rate sets how far each",
+          "quote": "The learning rate sets how far each step goes."
+        },
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#If the rate is too large, each",
+          "quote": "If the rate is too large, each step overshoots the minimum and the loss can grow without bound."
+        },
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#With r = 0.25 the distance halves",
+          "quote": "With r = 0.25 the distance halves every step, so, as in binary search, the number of steps grows with the logarithm of the precision you want."
+        }
+      ],
+      "difficulty": 3
+    }
+  ]
+}

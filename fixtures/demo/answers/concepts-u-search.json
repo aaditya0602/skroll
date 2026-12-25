@@ -1,0 +1,87 @@
+{
+  "concepts": [
+    {
+      "id": "linear-vs-binary",
+      "unitId": "u-search",
+      "objectiveIds": [
+        "o-search-cost"
+      ],
+      "title": "Linear search versus binary search",
+      "summary": "Checking one by one costs n comparisons; halving a sorted list costs about log2 n probes.",
+      "prerequisites": [],
+      "evidence": [
+        {
+          "chunkId": "@lecture-1-search.md#In the worst case linear search makes",
+          "quote": "In the worst case linear search makes n comparisons on a list of n items."
+        },
+        {
+          "chunkId": "@lecture-1-search.md#Each probe cuts the remaining range at",
+          "quote": "Each probe cuts the remaining range at least in half, so the worst case is floor(log2 n) + 1 probes."
+        },
+        {
+          "chunkId": "@lecture-1-search.md#For a list of 1,000,000 sorted items",
+          "quote": "For a list of 1,000,000 sorted items that is 20 probes, against 1,000,000 comparisons for linear search."
+        }
+      ],
+      "difficulty": 1
+    },
+    {
+      "id": "sorted-invariant",
+      "unitId": "u-search",
+      "objectiveIds": [
+        "o-invariant"
+      ],
+      "title": "The invariant behind binary search",
+      "summary": "If the target exists it lies between lo and hi, and only sorted order keeps that true.",
+      "prerequisites": [
+        "linear-vs-binary"
+      ],
+      "evidence": [
+        {
+          "chunkId": "@lecture-1-search.md#The invariant is this: if the target",
+          "quote": "The invariant is this: if the target is in the list at all, it lies between positions lo and hi."
+        },
+        {
+          "chunkId": "@lecture-1-search.md#Sorted order is what lets one comparison",
+          "quote": "Sorted order is what lets one comparison rule out a whole half: if the middle item is smaller than the target, everything to its left is smaller too."
+        },
+        {
+          "chunkId": "@lecture-1-search.md#On unsorted data binary search can report",
+          "quote": "On unsorted data binary search can report that an item is missing when it is in the list."
+        }
+      ],
+      "difficulty": 2
+    },
+    {
+      "id": "hash-collisions",
+      "unitId": "u-search",
+      "objectiveIds": [
+        "o-hashing"
+      ],
+      "title": "Hashing and collisions",
+      "summary": "A hash function computes a key's slot; chaining or probing handles keys that share one.",
+      "prerequisites": [
+        "linear-vs-binary"
+      ],
+      "evidence": [
+        {
+          "chunkId": "@lecture-2-hashing.pptx#A hash table computes where a key",
+          "quote": "A hash table computes where a key belongs instead of searching for it."
+        },
+        {
+          "chunkId": "@lecture-2-hashing.pptx#A collision happens when two different keys",
+          "quote": "A collision happens when two different keys hash to the same slot."
+        },
+        {
+          "chunkId": "@lecture-2-hashing.pptx#Chaining keeps a small list in each",
+          "quote": "Chaining keeps a small list in each slot and appends colliding keys to that list."
+        },
+        {
+          "chunkId": "@lecture-2-hashing.pptx#Linear probing puts a colliding key in",
+          "quote": "Linear probing puts a colliding key in the next free slot, wrapping around at the end."
+        }
+      ],
+      "difficulty": 2
+    }
+  ]
+}

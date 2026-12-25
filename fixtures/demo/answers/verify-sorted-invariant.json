@@ -1,0 +1,89 @@
+{
+  "verdicts": [
+    {
+      "target": "claim:sorted-invariant-core:0",
+      "ok": true,
+      "reason": "The quoted course text states this: \"The invariant is this: if the target is in the list at all, it lies between positions lo a...\""
+    },
+    {
+      "target": "claim:sorted-invariant-core:1",
+      "ok": true,
+      "reason": "The quoted course text states this: \"Sorted order is what lets one comparison rule out a whole half: if the middle item is smal...\""
+    },
+    {
+      "target": "claim:sorted-invariant-core:2",
+      "ok": true,
+      "reason": "The quoted course text states this: \"On unsorted data binary search can report that an item is missing when it is in the list....\""
+    },
+    {
+      "target": "claim:sorted-invariant-core:3",
+      "ok": true,
+      "reason": "The quoted course text states this: \"The loop stops when lo passes hi, which means the range is empty and the target is not pre...\""
+    },
+    {
+      "target": "claim:sorted-invariant-core:4",
+      "ok": true,
+      "reason": "Marked as generated; it is an example consistent with the cited method and its numbers recompute."
+    },
+    {
+      "target": "scene:sorted-invariant-core:0",
+      "ok": true,
+      "reason": "The opening poses the puzzle that the following scenes answer."
+    },
+    {
+      "target": "scene:sorted-invariant-core:1",
+      "ok": true,
+      "reason": "The array diagram \"Search for 12, unsorted\" matches its narration beat by beat."
+    },
+    {
+      "target": "scene:sorted-invariant-core:2",
+      "ok": true,
+      "reason": "The code diagram \"Sorted list, target 44\" matches its narration beat by beat."
+    },
+    {
+      "target": "scene:sorted-invariant-core:3",
+      "ok": true,
+      "reason": "The recap repeats only points shown earlier in the reel."
+    },
+    {
+      "target": "claim:sorted-invariant-remedial:0",
+      "ok": true,
+      "reason": "The quoted course text states this: \"Sorted order is what lets one comparison rule out a whole half: if the middle item is smal...\""
+    },
+    {
+      "target": "claim:sorted-invariant-remedial:1",
+      "ok": true,
+      "reason": "The quoted course text states this: \"The invariant is this: if the target is in the list at all, it lies between positions lo a...\""
+    },
+    {
+      "target": "scene:sorted-invariant-remedial:0",
+      "ok": true,
+      "reason": "The opening poses the puzzle that the following scenes answer."
+    },
+    {
+      "target": "scene:sorted-invariant-remedial:1",
+      "ok": true,
+      "reason": "The containers diagram \"Searching for 12\" matches its narration beat by beat."
+    },
+    {
+      "target": "question:q-sorted-invariant-1",
+      "ok": true,
+      "reason": "The key follows from the cited text: The range lo..hi never loses the target if the target exists."
+    },
+    {
+      "target": "question:q-sorted-invariant-2",
+      "ok": true,
+      "reason": "The key follows from the cited text: Probes: position 3 (14), then 1 (5), then 2 (9, found)."
+    },
+    {
+      "target": "question:q-sorted-invariant-3",
+      "ok": true,
+      "reason": "The key follows from the cited text: A comparison can discard the side that actually holds the target."
+    },
+    {
+      "target": "question:q-sorted-invariant-4",
+      "ok": true,
+      "reason": "The key follows from the cited text: Test the range, probe the middle, compare, then move one end."
+    }
+  ]
+}

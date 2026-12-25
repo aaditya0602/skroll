@@ -1,0 +1,492 @@
+{
+  "reel": {
+    "id": "loss-functions-core",
+    "conceptId": "loss-functions",
+    "role": "core",
+    "format": "comparison",
+    "title": "Scoring a wrong answer",
+    "scenes": [
+      {
+        "kind": "hook",
+        "alt": "Title card: Always wrong, total error zero? Deliveries took 2, 3, 4 and 11 minutes.",
+        "headline": "Always wrong, total error zero?",
+        "sub": "Deliveries took 2, 3, 4 and 11 minutes.",
+        "beats": [
+          {
+            "say": "A guess can miss every delivery and still score zero."
+          }
+        ]
+      },
+      {
+        "kind": "grid",
+        "alt": "Table of four delivery times 2, 3, 4, 11 with a guess of 5: errors 3, 2, 1, -6 sum to 0; squares 9, 4, 1, 36 average 12.5.",
+        "title": "Guess: 5 minutes",
+        "columns": [
+          "actual",
+          "error",
+          "squared",
+          "size"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "2",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "cells": [
+              "3",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "cells": [
+              "4",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "cells": [
+              "11",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "header": "total",
+            "cells": [
+              "",
+              "",
+              "",
+              ""
+            ]
+          }
+        ],
+        "beats": [
+          {
+            "say": "Guess 5 for all four. The errors are 3, 2, 1 and minus 6.",
+            "highlight": [
+              {
+                "row": 0,
+                "col": 1
+              },
+              {
+                "row": 1,
+                "col": 1
+              },
+              {
+                "row": 2,
+                "col": 1
+              },
+              {
+                "row": 3,
+                "col": 1
+              }
+            ],
+            "set": [
+              {
+                "row": 0,
+                "col": 1,
+                "value": "3"
+              },
+              {
+                "row": 1,
+                "col": 1,
+                "value": "2"
+              },
+              {
+                "row": 2,
+                "col": 1,
+                "value": "1"
+              },
+              {
+                "row": 3,
+                "col": 1,
+                "value": "-6"
+              }
+            ]
+          },
+          {
+            "say": "Add them and get zero. Wrong every time, apparently flawless.",
+            "highlight": [
+              {
+                "row": 4,
+                "col": 1
+              }
+            ],
+            "set": [
+              {
+                "row": 4,
+                "col": 1,
+                "value": "0"
+              }
+            ]
+          },
+          {
+            "say": "Squaring removes the signs: 9, 4, 1 and 36, averaging 12.5.",
+            "highlight": [
+              {
+                "row": 3,
+                "col": 2
+              },
+              {
+                "row": 4,
+                "col": 2
+              }
+            ],
+            "set": [
+              {
+                "row": 0,
+                "col": 2,
+                "value": "9"
+              },
+              {
+                "row": 1,
+                "col": 2,
+                "value": "4"
+              },
+              {
+                "row": 2,
+                "col": 2,
+                "value": "1"
+              },
+              {
+                "row": 3,
+                "col": 2,
+                "value": "36"
+              },
+              {
+                "row": 4,
+                "col": 2,
+                "value": "mean 12.5"
+              }
+            ]
+          },
+          {
+            "say": "Or keep only the sizes: 3, 2, 1 and 6, averaging 3.",
+            "highlight": [
+              {
+                "row": 4,
+                "col": 3
+              }
+            ],
+            "set": [
+              {
+                "row": 0,
+                "col": 3,
+                "value": "3"
+              },
+              {
+                "row": 1,
+                "col": 3,
+                "value": "2"
+              },
+              {
+                "row": 2,
+                "col": 3,
+                "value": "1"
+              },
+              {
+                "row": 3,
+                "col": 3,
+                "value": "6"
+              },
+              {
+                "row": 4,
+                "col": 3,
+                "value": "mean 3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "chart",
+        "alt": "Mean squared and mean absolute loss against the guess c. Squared loss is lowest at c = 5 (12.5); absolute loss is flat and lowest from 3 to 4 (2.5).",
+        "title": "Which guess is best?",
+        "chart": "line",
+        "x": {
+          "label": "guess c (minutes)",
+          "min": 0,
+          "max": 9,
+          "ticks": [
+            {
+              "at": 0,
+              "label": "0"
+            },
+            {
+              "at": 3.5,
+              "label": "3.5"
+            },
+            {
+              "at": 5,
+              "label": "5"
+            },
+            {
+              "at": 9,
+              "label": "9"
+            }
+          ]
+        },
+        "y": {
+          "label": "loss",
+          "min": 0,
+          "max": 40,
+          "ticks": [
+            {
+              "at": 0,
+              "label": "0"
+            },
+            {
+              "at": 20,
+              "label": "20"
+            },
+            {
+              "at": 40,
+              "label": "40"
+            }
+          ]
+        },
+        "series": [
+          {
+            "id": "squared",
+            "label": "mean squared",
+            "tone": "b",
+            "points": [
+              [
+                0,
+                37.5
+              ],
+              [
+                1,
+                28.5
+              ],
+              [
+                2,
+                21.5
+              ],
+              [
+                3,
+                16.5
+              ],
+              [
+                3.5,
+                14.75
+              ],
+              [
+                4,
+                13.5
+              ],
+              [
+                5,
+                12.5
+              ],
+              [
+                6,
+                13.5
+              ],
+              [
+                7,
+                16.5
+              ],
+              [
+                8,
+                21.5
+              ],
+              [
+                9,
+                28.5
+              ]
+            ]
+          },
+          {
+            "id": "absolute",
+            "label": "mean absolute",
+            "tone": "a",
+            "points": [
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                2.5
+              ],
+              [
+                3.5,
+                2.5
+              ],
+              [
+                4,
+                2.5
+              ],
+              [
+                5,
+                3
+              ],
+              [
+                6,
+                3.5
+              ],
+              [
+                7,
+                4
+              ],
+              [
+                8,
+                4.5
+              ],
+              [
+                9,
+                5
+              ]
+            ]
+          }
+        ],
+        "beats": [
+          {
+            "say": "Try every guess. Squared loss bottoms out at 5, the mean.",
+            "show": [
+              "squared"
+            ],
+            "highlight": [
+              "squared"
+            ],
+            "marker": {
+              "x": 5,
+              "y": 12.5,
+              "label": "mean: 5"
+            }
+          },
+          {
+            "say": "Absolute loss is lowest from 3 to 4, around the median 3.5.",
+            "show": [
+              "squared",
+              "absolute"
+            ],
+            "highlight": [
+              "absolute"
+            ],
+            "marker": {
+              "x": 3.5,
+              "y": 2.5,
+              "label": "median: 3.5"
+            }
+          },
+          {
+            "say": "The 11-minute delivery drags the squared answer upward.",
+            "show": [
+              "squared",
+              "absolute"
+            ],
+            "highlight": [
+              "squared"
+            ],
+            "marker": {
+              "x": 5,
+              "y": 12.5,
+              "label": "pulled by 11"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "recap",
+        "alt": "Signed errors cancel. Squared loss favours the mean; absolute loss favours the median.",
+        "points": [
+          "Signed errors cancel: never just add them",
+          "Squared: mean. Absolute: median"
+        ],
+        "beats": [
+          {
+            "say": "A loss must stop errors from cancelling.",
+            "pointsShown": 1
+          },
+          {
+            "say": "The one you choose decides which answer counts as best.",
+            "pointsShown": 2
+          }
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "text": "A loss function turns mistakes into one number that learning tries to shrink.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-3-loss-and-gradients.docx#A loss function turns a model's mistakes",
+            "quote": "A loss function turns a model's mistakes into a single number, and learning means making that number smaller."
+          }
+        ]
+      },
+      {
+        "text": "Signed errors cancel each other.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-3-loss-and-gradients.docx#Adding up signed errors is useless, because",
+            "quote": "Adding up signed errors is useless, because positive and negative errors cancel."
+          }
+        ]
+      },
+      {
+        "text": "Squared loss makes one large error count far more than several small ones.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-3-loss-and-gradients.docx#Squared loss averages the squares of the",
+            "quote": "Squared loss averages the squares of the errors, so one large error counts for far more than several small ones."
+          }
+        ]
+      },
+      {
+        "text": "The mean minimises squared loss and the median minimises absolute loss.",
+        "origin": "source",
+        "evidence": [
+          {
+            "chunkId": "@lecture-3-loss-and-gradients.docx#For a single constant prediction, squared loss",
+            "quote": "For a single constant prediction, squared loss is minimised by the mean and absolute loss by the median."
+          }
+        ]
+      },
+      {
+        "text": "For times 2, 3, 4 and 11 the mean is 5 and the median 3.5.",
+        "origin": "generated",
+        "evidence": []
+      }
+    ],
+    "deeper": {
+      "paragraphs": [
+        "Neither loss is correct in the abstract. If a late delivery is disproportionately bad, squaring says so. If the 11 was a fluke, absolute loss is calmer about it.",
+        "With an even number of points, absolute loss is equally low everywhere between the two middle values. The median is the usual name for the midpoint."
+      ],
+      "evidence": [
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#Squared loss averages the squares of the",
+          "quote": "Squared loss averages the squares of the errors, so one large error counts for far more than several small ones."
+        },
+        {
+          "chunkId": "@lecture-3-loss-and-gradients.docx#Absolute loss averages the sizes of the",
+          "quote": "Absolute loss averages the sizes of the errors, so it is much less disturbed by a single outlier."
+        }
+      ]
+    }
+  }
+}

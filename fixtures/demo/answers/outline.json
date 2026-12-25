@@ -1,0 +1,101 @@
+{
+  "title": "Foundations of Search and Learning",
+  "units": [
+    {
+      "id": "u-search",
+      "title": "Finding things fast",
+      "order": 0
+    },
+    {
+      "id": "u-learning",
+      "title": "Learning from error",
+      "order": 1
+    }
+  ],
+  "objectives": [
+    {
+      "id": "o-search-cost",
+      "unitId": "u-search",
+      "text": "Compare the worst-case cost of linear search and binary search.",
+      "evidence": [
+        {
+          "chunkId": "@syllabus.md#Compare the worst-case cost of linear search",
+          "quote": "Compare the worst-case cost of linear search and binary search."
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "o-invariant",
+      "unitId": "u-search",
+      "text": "State the invariant that makes binary search correct, and explain why the data must be sorted.",
+      "evidence": [
+        {
+          "chunkId": "@syllabus.md#State the invariant that makes binary search",
+          "quote": "State the invariant that makes binary search correct, and explain why the data must be sorted."
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "o-hashing",
+      "unitId": "u-search",
+      "text": "Explain how hash tables place keys and how they resolve collisions.",
+      "evidence": [
+        {
+          "chunkId": "@syllabus.md#Explain how hash tables place keys and",
+          "quote": "Explain how hash tables place keys and how they resolve collisions."
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "o-ann",
+      "unitId": "u-search",
+      "text": "Approximate nearest neighbour search.",
+      "evidence": [
+        {
+          "chunkId": "@syllabus.md#Approximate nearest neighbour search.",
+          "quote": "Approximate nearest neighbour search."
+        }
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "o-loss",
+      "unitId": "u-learning",
+      "text": "Choose between squared and absolute loss and say what each one rewards.",
+      "evidence": [
+        {
+          "chunkId": "@syllabus.md#Choose between squared and absolute loss and",
+          "quote": "Choose between squared and absolute loss and say what each one rewards."
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "o-descent",
+      "unitId": "u-learning",
+      "text": "Carry out gradient descent by hand on a one-parameter loss.",
+      "evidence": [
+        {
+          "chunkId": "@syllabus.md#Carry out gradient descent by hand on",
+          "quote": "Carry out gradient descent by hand on a one-parameter loss."
+        }
+      ],
+      "status": "supported"
+    },
+    {
+      "id": "o-rate",
+      "unitId": "u-learning",
+      "text": "Predict how the learning rate changes the behaviour of gradient descent.",
+      "evidence": [
+        {
+          "chunkId": "@syllabus.md#Predict how the learning rate changes the",
+          "quote": "Predict how the learning rate changes the behaviour of gradient descent."
+        }
+      ],
+      "status": "supported"
+    }
+  ]
+}
