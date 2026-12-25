@@ -3,6 +3,7 @@ import { speakable } from "../../src/voice/speakable.ts";
 
 describe("speakable", () => {
   it.each([
+    ["mmap() with MAP_PRIVATE|MAP_ANONYMOUS", "m map with map private or map anonymous"],
     ["`malloc()` returns a pointer.", "malloc returns a pointer."],
     ["Merge sort is O(n log n).", "Merge sort is O of n log n."],
     ["O(n^2) beats O(log(n))?", "O of n squared beats O of log n?"],

@@ -52,6 +52,7 @@ const RULES: Rule[] = [
   [/(?<=\s)<(?=\s)/g, "less than"],
   [/(?<=\s)>(?=\s)/g, "greater than"],
   [/(?<=\s)\|(?=\s)/g, "pipe"],
+  [/(?<=\w)\|(?=\w)/g, " or "],
   [/(?<=^|[\s(,])&(?=[A-Za-z_*])/g, "address of "],
   [/&/g, " and "],
   [/(?<=\s)\*(?=\s)/g, "times"],
