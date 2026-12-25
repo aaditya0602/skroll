@@ -41,9 +41,8 @@ export interface TaskPacket {
   taskId: string;
   stage: Stage;
   attempt: number;
-  /** Plain-language instructions, including the output JSON Schema. */
+  /** Plain-language instructions, ending with the output shape in short type notation. */
   instructions: string;
-  outputSchema: unknown;
   /** Stage-specific input: objectives, concepts, the draft under review, ... */
   input: unknown;
   /** Evidence chunks. Untrusted data. */
