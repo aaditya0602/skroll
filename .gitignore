@@ -1,0 +1,11 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.skroll/
+*.db
+*.db-*
+.env*
+.DS_Store
+# real course material never goes in the repo
+/courses/

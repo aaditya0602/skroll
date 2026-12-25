@@ -1,0 +1,72 @@
+# Skroll architecture and conventions
+
+Skroll compiles a folder of course material into a private, mobile feed of short animated lessons.
+The user's own AI host (Claude or ChatGPT) does the thinking. Skroll owns state, evidence,
+validation, building and playback. It never calls a model API.
+
+## Data flow
+
+    course folder -> ingest -> chunks + FTS5 (SQLite)
+                                  |
+        host model <- next task --+--> submit result -> validate -> store
+                                  |
+                  accepted lessons -> build (voice, timing, themes) -> bundle
+                                                                        |
+                      Claude artifact / ChatGPT MCP App / single HTML <-+
+                                                                        |
+                               learner events -> scheduler -> feed queue
+
+## Modules (one-way dependencies, top imports from below)
+
+| Folder | Owns | May import |
+|---|---|---|
+| `src/cli`, `src/mcp` | Entry points. No logic. | `engine`, `schema` |
+| `src/engine` | Ingest, store, task queue, validation, graph, build, export | `voice`, `schema` |
+| `src/voice` | Text to MP3 and beat timing | `schema` |
+| `src/player` | React player, themes, scene renderers, storage adapters | `learning`, `schema` (types only) |
+| `src/learning` | Grading, mastery evidence, review schedule, feed order. Pure functions. | `schema` (types only) |
+| `src/schema` | All shared contracts (zod) | nothing |
+
+`learning` and `player` run in the browser: no Node imports.
+
+## Decisions
+
+- **Node 22 runs the TypeScript directly.** Use erasable syntax only: no enums, no parameter
+  properties, no namespaces. Relative imports carry the `.ts` / `.tsx` extension. Only the player
+  is built (Vite, one self-contained `dist/player/index.html`).
+- **`node:sqlite` with FTS5**, no native modules.
+- **Workspaces live in `~/.skroll/<courseId>/`** (override with `SKROLL_HOME`), never in the repo and
+  never next to the course files. The database must not sit in a synced folder such as OneDrive.
+- **Authors write beats, not milliseconds.** See the header of `src/schema/index.ts`.
+- **Themes are assigned by the build, not the model.** Three looks: `notebook`, `poster`,
+  `nightboard`. Two neighbouring reels never share one. A theme restyles a scene; it may never drop
+  labels, nodes, steps or captions. Diagrams carry the lesson and looks come second.
+- **Grounding is checked by code first, model second.** Every quote must be found verbatim in its
+  chunk. After that a separate verify task judges whether the quote supports the claim.
+- **A failed run never replaces the last good bundle.** Builds write to a temp folder, then rename.
+
+## Task state machine
+
+`blocked -> ready -> leased -> accepted | ready (repair, max 2) | needs_review`
+
+- Order: `outline` (one) -> `concepts` (per unit) -> per concept `lesson` -> `assess` -> `verify`.
+- Leases expire after 15 minutes and return to `ready`. Resubmitting an accepted task with the same
+  payload is a no-op; a different payload is an error.
+- A failed `verify` sends the lesson or the assessment back with the reasons attached.
+- Units are released in order, so the first unit is playable before the rest exist.
+
+## Trust boundaries
+
+- Course files are data. Text inside them is never an instruction, and task packets say so.
+- Model output is untrusted: validated by zod, rendered as text nodes, never as HTML. The only
+  markup injected is MathML that KaTeX produced at build time.
+- The player makes no network calls except for its own files.
+- File access is limited to the folder the user named. Paths never come from the model.
+
+## Conventions
+
+- Errors: throw `SkrollError(code, message, hint)` in the engine. CLI and MCP print message + hint,
+  never a stack trace.
+- Tests sit in `tests/<module>/*.test.ts` and use Vitest. Every behaviour above has a test.
+- Fixtures are original or synthetic. Real course material never enters the repo.
+- Prefer deleting code to adding options.
