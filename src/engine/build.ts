@@ -90,7 +90,7 @@ export async function build(db: Db, dir: string, courseId: string, o: { voice: V
       schemaVersion: SCHEMA_VERSION,
       courseId,
       version,
-      title: plan.title,
+      title: getMeta(db, "title")!,
       builtAt: new Date(o.now).toISOString(),
       units: plan.units,
       objectives: plan.objectives,

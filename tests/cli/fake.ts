@@ -38,6 +38,10 @@ export function fakeEngine(dir?: string) {
         ],
       };
     },
+    history(c) {
+      known(c);
+      return [{ at: 1, taskId: "verify:c2", outcome: "sent_back", reasons: ["question:q1: two right answers"] }];
+    },
     buildDir(c) {
       known(c);
       if (!dir) throw new SkrollError("not_built", "Not built.", `Run: skroll build ${c}`);
@@ -56,6 +60,7 @@ export function fakeEngine(dir?: string) {
     submit(c, t, r) {
       known(c);
       log("submit", t, r);
+      if (t === "verify:c2") return { status: "sent_back", next: 1 };
       return t === "bad" ? { status: "rejected", errors: ["quote not found"], attemptsLeft: 1 } : { status: "accepted", next: 2 };
     },
     reopen(c, t, f) {

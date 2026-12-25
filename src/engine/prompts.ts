@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { RESULT_SCHEMAS, type SceneOf, type Stage } from "../schema/index.ts";
 
-export const PROMPT_VERSION = 2;
+export const PROMPT_VERSION = 3;
 
 /** Kept as data so a test can prove it passes the same checks as real submissions. */
 export const EXAMPLE_SCENE = {
@@ -75,6 +75,7 @@ ${JSON.stringify(EXAMPLE_SCENE)}
 A hook that would lead into it: headline "5 + 1 + 1 = 6", say "Two threads each add one to a counter holding 5. Some runs end at 6."`;
 
 const CLAIMS = `Claims and depth
+- \`claims\` and \`deeper\` are fields of the reel object, next to its \`scenes\`, never beside the reel.
 - \`claims\` lists every factual statement the reel makes, spoken or drawn. origin "source": the attached quote states it. origin "generated": an analogy or worked example you added. Say which in the narration too ("think of it as..."). A generated item may illustrate the evidence but never add a new fact about the subject.
 - \`deeper\` is what a curious learner reads next: the reason behind it, an edge case, or how it shows up in practice. Same grounding rules. Do not repeat the narration.`;
 

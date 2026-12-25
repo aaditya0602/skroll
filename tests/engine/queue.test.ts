@@ -166,8 +166,9 @@ describe("verdicts", () => {
   it("send only the questions back when only they failed", async () => {
     const { engine, courseId, packet } = await demoAt("verify");
     const bad = failing(engine, courseId, packet.taskId, /^question:/);
-    expect(engine.submit(courseId, packet.taskId, bad).status).toBe("accepted");
-    expect(engine.submit(courseId, packet.taskId, bad).status).toBe("accepted"); // delivered twice
+    expect(engine.submit(courseId, packet.taskId, bad).status).toBe("sent_back");
+    expect(engine.submit(courseId, packet.taskId, bad).status).toBe("sent_back"); // delivered twice
+    expect(engine.history(courseId)).toEqual([{ at: expect.any(Number), taskId: packet.taskId, outcome: "sent_back", reasons: expect.arrayContaining([expect.stringMatching(/^question:.*wrong: /)]) }]);
     expect(statusOf(engine, courseId, "lesson:linear-vs-binary")).toBe("accepted");
     expect(engine.nextTasks(courseId)[0]).toMatchObject({ taskId: "assess:linear-vs-binary", repair: expect.arrayContaining([expect.stringMatching(/^question:.*wrong: /)]) });
   });
@@ -175,7 +176,7 @@ describe("verdicts", () => {
     const { engine, courseId, packet } = await demoAt("verify");
     const bad = failing(engine, courseId, packet.taskId, /-core:/);
     for (const round of [1, 2]) {
-      expect(engine.submit(courseId, packet.taskId, bad).status, `round ${round}`).toBe("accepted");
+      expect(engine.submit(courseId, packet.taskId, bad).status, `round ${round}`).toBe("sent_back");
       const lesson = engine.nextTasks(courseId)[0]!;
       expect(lesson).toMatchObject({ taskId: "lesson:linear-vs-binary", repair: expect.arrayContaining([expect.stringContaining("-core:")]) });
       engine.submit(courseId, lesson.taskId, answerFor(engine, courseId, lesson.taskId));
@@ -187,6 +188,7 @@ describe("verdicts", () => {
       expect(verify.input).not.toHaveProperty("previousDraft");
     }
     expect(engine.submit(courseId, packet.taskId, bad)).toMatchObject({ status: "needs_review", errors: expect.arrayContaining([expect.stringContaining("wrong: ")]) });
+    expect(engine.history(courseId).map((h) => h.outcome)).toEqual(["sent_back", "sent_back", "needs_review"]);
     // One stuck concept does not hold up the rest of the course.
     drive(engine, courseId);
     expect(engine.status(courseId)).toMatchObject({ tasks: { verify: { accepted: 5, needs_review: 1 } }, playableUnits: ["u-search", "u-learning"] });
@@ -235,10 +237,13 @@ describe("plan", () => {
     expect(engine.plan(courseId)).toEqual({ title: "Demo", units: [], objectives: [], concepts: [], tasks: [{ taskId: "outline", stage: "outline", subject: null, status: "leased", errors: [] }] });
     engine.submit(courseId, "outline", { title: "x" });
     expect(engine.plan(courseId).tasks[0]!.errors).toEqual([expect.stringContaining("units"), expect.stringContaining("objectives")]);
+    const errors = engine.plan(courseId).tasks[0]!.errors;
     drive(engine, courseId, () => true);
     engine.submit(courseId, "outline", answerFor(engine, courseId, "outline"));
     const plan = engine.plan(courseId);
-    expect(plan).toMatchObject({ title: "Foundations of Search and Learning", units: [{ id: "u-search" }, { id: "u-learning" }], concepts: [] });
+    expect(plan).toMatchObject({ title: "Demo", units: [{ id: "u-search" }, { id: "u-learning" }], concepts: [] });
+    // The errors are gone from the repaired task, but not from the history.
+    expect(engine.history(courseId)).toMatchObject([{ taskId: "outline", outcome: "rejected", reasons: errors }]);
     expect(plan.tasks[1]).toMatchObject({ taskId: "concepts:u-search", subject: "u-search", status: "ready", errors: [] });
     drive(engine, courseId);
     expect(engine.plan(courseId).concepts).toHaveLength(6);

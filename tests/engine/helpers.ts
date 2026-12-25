@@ -81,7 +81,7 @@ export function drive(engine: Engine, courseId: string, until: (p: TaskPacket) =
     done.push(p);
     if (until(p)) return done;
     const r: SubmitResult = engine.submit(courseId, p.taskId, answerFor(engine, courseId, p.taskId));
-    if (r.status !== "accepted") throw new Error(`${p.taskId}: ${r.errors.join("\n")}`);
+    if (r.status !== "accepted") throw new Error(`${p.taskId}: ${"errors" in r ? r.errors.join("\n") : r.status}`);
   }
 }
 

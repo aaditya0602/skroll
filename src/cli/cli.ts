@@ -25,6 +25,7 @@ const USAGE = `skroll <command>
   list
   status <course>
   plan <course>
+  history <course>
   search <course> <query>
   next <course> [--max n] [--unit id] [--stage ${STAGES.join("|")}] [--out file]
   submit <course> <taskId> <file.json|->
@@ -152,6 +153,12 @@ export async function run(argv: string[], deps: Deps): Promise<number> {
         print(plan, planText(plan));
         return 0;
       }
+      case "history": {
+        const [course] = need(1);
+        const past = (await open()).history(course);
+        print(past, past.map((h) => [`${h.outcome}  ${h.taskId}`, ...h.reasons.map((r) => `  ${r}`)].join("\n")).join("\n") || "Nothing has been rejected or sent back.");
+        return 0;
+      }
       case "search": {
         const [course, query] = need(2);
         const hits = (await open()).search(course, query);
@@ -183,9 +190,11 @@ export async function run(argv: string[], deps: Deps): Promise<number> {
         const human =
           r.status === "accepted"
             ? `Accepted. ${r.next} task(s) ready.`
+            : r.status === "sent_back"
+              ? `Verdicts recorded. The lesson goes back for repair. ${r.next} task(s) ready.`
             : [r.status === "rejected" ? `Rejected (${r.attemptsLeft} attempt(s) left):` : "Needs review:", ...r.errors.map((e) => `  ${e}`)].join("\n");
         print(r, human);
-        return r.status === "accepted" ? 0 : 1;
+        return r.status === "accepted" || r.status === "sent_back" ? 0 : 1;
       }
       case "reopen": {
         const [course, taskId, feedback] = need(3);

@@ -64,6 +64,12 @@ describe("cli", () => {
     expect(bad.out).toContain("quote not found");
   });
 
+  it("says when a check failed, and keeps the reasons", async () => {
+    const failed = await cli(["submit", "demo", "verify:c2", "-"], { stdin: async () => "{}" });
+    expect(failed).toMatchObject({ code: 0, out: expect.stringContaining("goes back for repair") });
+    expect((await cli(["history", "demo"])).out).toBe("sent_back  verify:c2\n  question:q1: two right answers");
+  });
+
   it("prints message and hint, no stack, exit 1", async () => {
     const r = await cli(["status", "nope"]);
     expect(r).toMatchObject({ code: 1, err: "Error: No course nope.\nRun: skroll list" });

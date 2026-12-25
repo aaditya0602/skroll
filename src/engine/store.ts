@@ -20,12 +20,14 @@ const SCHEMA = `
     state TEXT NOT NULL DEFAULT 'blocked', lease_until INTEGER NOT NULL DEFAULT 0,
     failures INTEGER NOT NULL DEFAULT 0, rounds INTEGER NOT NULL DEFAULT 0,
     errors TEXT NOT NULL DEFAULT '[]', draft TEXT, result TEXT);
+  CREATE TABLE IF NOT EXISTS log (at INTEGER NOT NULL, task_id TEXT NOT NULL, outcome TEXT NOT NULL, reasons TEXT NOT NULL);
 `;
 
 /** Other processes work on the same file, so every connection waits for locks instead of failing. */
 export function openDb(file: string, create = false): Db {
   const db = new DatabaseSync(file, { timeout: 30_000 });
-  if (create) db.exec(`PRAGMA journal_mode = WAL; ${SCHEMA}`);
+  if (create) db.exec("PRAGMA journal_mode = WAL");
+  db.exec(SCHEMA); // adds tables that courses made by an older version lack
   return db;
 }
 

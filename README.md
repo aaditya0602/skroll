@@ -25,7 +25,7 @@ Early, and honest about it.
 | | |
 |---|---|
 | Course folder to finished feed, Claude Code agents driving the CLI | used for a real course of 28 lessons |
-| The installable `/skroll` skill and its MCP agents | tested in parts, no full live run yet |
+| The installable `/skroll` skill and its MCP agents | one full live run: a 10-lesson unit of the demo course, captions only |
 | Player in Chromium, phone and desktop sizes | covered by automated browser tests |
 | Safari, Firefox, real phones | not tested yet |
 | ChatGPT | not tested live, see [adapters/chatgpt](adapters/chatgpt/README.md) |

@@ -52,7 +52,8 @@ validation, building and playback. It never calls a model API.
 - Order: `outline` (one) -> `concepts` (per unit) -> per concept `lesson` -> `assess` -> `verify`.
 - Leases expire after 15 minutes and return to `ready`. Resubmitting an accepted task with the same
   payload is a no-op; a different payload is an error.
-- A failed `verify` sends the lesson or the assessment back with the reasons attached.
+- A failed `verify` answers `sent_back` and returns the lesson or the assessment with the reasons attached.
+- Every rejection and failed check stays in the `log` table (`skroll history`), so prompts can be tuned.
 - Units are released in order, so the first unit is playable before the rest exist.
 
 ## Who does the work

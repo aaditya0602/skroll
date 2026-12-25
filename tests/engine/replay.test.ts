@@ -48,7 +48,7 @@ it("sends a lesson back when the checker finds a fault, then finishes", async ()
   const verdicts = answerFor(engine, courseId, packet.taskId);
   const concept = packet.taskId.slice("verify:".length);
   verdicts.verdicts.find((v: any) => v.target.startsWith("scene:") && v.target.includes("-core:")).ok = false;
-  expect(engine.submit(courseId, packet.taskId, verdicts).status).toBe("accepted");
+  expect(engine.submit(courseId, packet.taskId, verdicts).status).toBe("sent_back");
 
   const [again] = engine.nextTasks(courseId);
   expect(again).toMatchObject({ taskId: `lesson:${concept}`, attempt: 1, repair: [expect.stringMatching(/^scene:.*-core:/)] });

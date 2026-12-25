@@ -118,7 +118,7 @@ export function createServer(engine: Engine, o: ServerOptions = {}): McpServer {
     {
       title: "Submit task result",
       description:
-        "Submit the result for a leased task, matching its output shape. If rejected, fix exactly what the errors say and resubmit.",
+        "Submit the result for a leased task, matching its output shape. If rejected, fix exactly what the errors say and resubmit. sent_back means your verify verdicts were recorded and the lesson goes back to its writers: nothing to resubmit.",
       inputSchema: {
         courseId,
         taskId,

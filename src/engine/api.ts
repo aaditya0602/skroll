@@ -53,6 +53,8 @@ export interface TaskPacket {
 
 export type SubmitResult =
   | { status: "accepted"; next: number }
+  /** verify only: the verdicts were recorded and the lesson failed, so its writers get it back. */
+  | { status: "sent_back"; next: number }
   | { status: "rejected"; errors: string[]; attemptsLeft: number }
   | { status: "needs_review"; errors: string[] };
 
@@ -78,6 +80,14 @@ export interface CoursePlan {
   tasks: { taskId: string; stage: Stage; subject: string | null; status: TaskStatus; errors: string[] }[];
 }
 
+/** One submission that did not pass, kept after the task is repaired. */
+export interface Setback {
+  at: number;
+  taskId: string;
+  outcome: "rejected" | "sent_back" | "needs_review";
+  reasons: string[];
+}
+
 export interface BuildResult {
   version: number;
   dir: string; // folder with index.html, course.json, audio/
@@ -92,6 +102,8 @@ export interface Engine {
   listCourses(): { courseId: string; title: string; version: number }[];
   status(courseId: string): CourseStatus;
   plan(courseId: string): CoursePlan;
+  /** Every rejection and failed check so far, oldest first. */
+  history(courseId: string): Setback[];
   /** Folder of the latest good build. Throws SkrollError when there is none. */
   buildDir(courseId: string): string;
   search(courseId: string, query: string, limit?: number): SearchHit[];

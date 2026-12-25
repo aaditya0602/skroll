@@ -21,7 +21,8 @@ Add `--json` when you need to parse output. If unsure about the setup, run `skro
 ## Commands
 
 - `create <folder>`: `skroll create "<folder>" --title "<title>" [--exclude "<text>"]...`. Only use a
-  folder the user named. Ask about things to leave out (past exams, solutions). Show the document
+  folder the user named. Always ask first what to leave out, naming files that look like past exams or
+  solutions, even when the user named the whole folder. Skip only if they already said. Show the document
   inventory, including anything partial, unreadable or skipped. Then run the loop.
 - `continue [unit]`: find the course with `skroll list`, check `skroll status <course>`, run the loop.
 - `status`: `skroll status <course>`. Report playable units, tasks needing review, missing objectives.
@@ -45,14 +46,16 @@ through the Skroll MCP server.
 **You never load packets**: no `skroll next`, no `skroll_next_task`, no lesson content in your
 context. Read only the task counts from `skroll status <course>` (plus `skroll plan` for approval).
 
-1. Run `skroll status <course>` and take the earliest stage with ready tasks.
-2. Start one agent per ready task, at most 4 in parallel (planner: one at a time). Each does one task.
+1. Run `skroll status <course>`. Until the plan is approved, only planner tasks count. After that, take
+   ready tasks from any stage, earliest stage first, so repairs and checks run side by side.
+2. Start one agent per ready task, at most 4 in parallel in total (planner: one at a time). Each does one task.
    Tell it only the courseId, the unit id if the user chose one, and for the planner its stage. Give
    the checker nothing else: no notes, drafts or opinions.
-3. Each replies with one status line. When the batch is done, go back to step 1. A failed verify
-   makes the lesson or assess task ready again; that is normal.
+3. Each replies with one status line. When the batch is done, go back to step 1. A check that
+   replies `sent_back` makes the lesson or assess task ready again; that is normal.
 4. Stop when the requested unit (default: the first) is listed under playable units. Then `build`,
-   `open` a preview and report: what is playable, what needs review, what is missing. Do not start
+   `open` a preview and report: what is playable, what needs review, what is missing, and
+   what was sent back and why (`skroll history <course>`). Do not start
    the next unit unless asked. If a batch changes no counts, stop and report instead of retrying.
 
 **Plan checkpoint.** When the outline and concepts tasks are accepted, and before any lesson agent,

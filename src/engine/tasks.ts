@@ -1,6 +1,6 @@
 /** The task queue. States and order are described in docs/ARCHITECTURE.md. */
 import { STAGES, type Concept, type Question, type ReelDraft, type Stage } from "../schema/index.ts";
-import { SkrollError, type CoursePlan, type CourseStatus, type SubmitResult, type TaskPacket, type TaskStatus } from "./api.ts";
+import { SkrollError, type CoursePlan, type CourseStatus, type Setback, type SubmitResult, type TaskPacket, type TaskStatus } from "./api.ts";
 import { citations, citedEvidence, documentListing, lessonEvidence, outlineEvidence, unitEvidence } from "./evidence.ts";
 import { topoSort } from "./graph.ts";
 import { instructions } from "./prompts.ts";
@@ -58,7 +58,7 @@ export function loadPlan(db: Db, tasks = loadTasks(db)) {
   const outline = accepted(tasks, "outline");
   const units = [...(outline?.units ?? [])].sort((a, b) => a.order - b.order);
   const concepts = topoSort(units.flatMap((u) => accepted(tasks, "concepts", u.id)?.concepts ?? []), units);
-  return { title: outline?.title, units, objectives: outline?.objectives ?? [], concepts };
+  return { units, objectives: outline?.objectives ?? [], concepts };
 }
 
 export interface Lesson {
@@ -191,7 +191,7 @@ export function submit(db: Db, now: number, taskId: string, raw: unknown): Submi
     }
     if (t.state === "blocked") {
       // A repeated delivery of the verdicts that just sent the lesson back.
-      if (t.stage === "verify" && payload && payload === t.draft) return { status: "accepted", next: refresh(db) };
+      if (t.stage === "verify" && payload && payload === t.draft) return { status: "sent_back", next: refresh(db) };
       throw new SkrollError("task_blocked", `Task "${taskId}" is waiting for earlier work.`, "Ask for the next ready task instead.");
     }
     if (t.state === "needs_review") throw new SkrollError("needs_review", `Task "${taskId}" is waiting for a person to review it.`, "Reopen it with feedback to try again.");
@@ -200,7 +200,7 @@ export function submit(db: Db, now: number, taskId: string, raw: unknown): Submi
     if (errors.length) return reject(db, now, t, errors, value);
     if (t.stage === "verify") {
       const failed = (parsed as { data: Result<"verify"> }).data.verdicts.filter((v) => !v.ok);
-      if (failed.length) return sendBack(db, t, tasks, failed, payload!);
+      if (failed.length) return sendBack(db, now, t, tasks, failed, payload!);
     }
     update(db, t.id, { state: "accepted", result: payload, draft: null, errors: "[]", failures: 0 });
     if (t.stage === "outline") planUnits(db);
@@ -236,21 +236,28 @@ function check(db: Db, t: Task, tasks: Task[], data: unknown): string[] {
   }
 }
 
+function record(db: Db, at: number, taskId: string, outcome: Setback["outcome"], reasons: string[]) {
+  db.prepare("INSERT INTO log VALUES (?, ?, ?, ?)").run(at, taskId, outcome, JSON.stringify(reasons));
+}
+
 /** The author keeps the task, with a fresh lease, so it can correct itself and submit again at once. */
 function reject(db: Db, now: number, t: Task, all: string[], value: unknown): SubmitResult {
   const errors = all.length > MAX_ERRORS ? [...all.slice(0, MAX_ERRORS), `...and ${all.length - MAX_ERRORS} more.`] : all;
   const failures = t.failures + 1;
   const final = failures >= MAX_ATTEMPTS;
   update(db, t.id, { state: final ? "needs_review" : "leased", lease_until: now + LEASE_MS, failures, errors: JSON.stringify(errors), draft: JSON.stringify(value ?? null) });
+  record(db, now, t.id, final ? "needs_review" : "rejected", errors);
   if (!final) return { status: "rejected", errors, attemptsLeft: MAX_ATTEMPTS - failures };
   refresh(db);
   return { status: "needs_review", errors };
 }
 
 /** The checker found faults: whoever owns them gets the reasons, and everything after them runs again. */
-function sendBack(db: Db, t: Task, tasks: Task[], failed: Result<"verify">["verdicts"], payload: string): SubmitResult {
+function sendBack(db: Db, now: number, t: Task, tasks: Task[], failed: Result<"verify">["verdicts"], payload: string): SubmitResult {
   const reasons = failed.map((v) => `${v.target}: ${v.reason}`);
-  if (t.rounds >= MAX_VERIFY_ROUNDS) {
+  const final = t.rounds >= MAX_VERIFY_ROUNDS;
+  record(db, now, t.id, final ? "needs_review" : "sent_back", reasons);
+  if (final) {
     update(db, t.id, { state: "needs_review", errors: JSON.stringify(reasons), draft: payload });
     refresh(db);
     return { status: "needs_review", errors: reasons };
@@ -265,7 +272,7 @@ function sendBack(db: Db, t: Task, tasks: Task[], failed: Result<"verify">["verd
   }
   reopenTask(db, tasks.find((x) => x.id === `assess:${t.concept_id}`)!, forAssess);
   update(db, t.id, { state: "blocked", rounds: t.rounds + 1, failures: 0, result: null, draft: payload, errors: JSON.stringify(reasons.map((r) => `Failed last round, check it was fixed. ${r}`)) });
-  return { status: "accepted", next: refresh(db) };
+  return { status: "sent_back", next: refresh(db) };
 }
 
 const reopenTask = (db: Db, t: Task, reasons: string[]) =>
@@ -334,6 +341,8 @@ export function progress(db: Db, now: number): Pick<CourseStatus, "tasks" | "pla
 
 export function planReport(db: Db, now: number, courseTitle: string): CoursePlan {
   const tasks = loadTasks(db);
-  const { title = courseTitle, ...plan } = loadPlan(db, tasks);
-  return { title, ...plan, tasks: tasks.map((t) => ({ taskId: t.id, stage: t.stage, subject: t.concept_id ?? t.unit_id, status: settledState(t, now), errors: JSON.parse(t.errors) })) };
+  return { title: courseTitle, ...loadPlan(db, tasks), tasks: tasks.map((t) => ({ taskId: t.id, stage: t.stage, subject: t.concept_id ?? t.unit_id, status: settledState(t, now), errors: JSON.parse(t.errors) })) };
 }
+
+export const history = (db: Db): Setback[] =>
+  (db.prepare("SELECT at, task_id AS taskId, outcome, reasons FROM log ORDER BY rowid").all() as unknown as (Omit<Setback, "reasons"> & { reasons: string })[]).map((r) => ({ ...r, reasons: JSON.parse(r.reasons) }));

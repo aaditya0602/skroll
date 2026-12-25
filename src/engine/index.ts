@@ -6,7 +6,7 @@ import { SkrollError, type Engine, type OpenEngine } from "./api.ts";
 import { build, buildDir, exportHtml, PLAYER_HTML, readBundle, type Voice } from "./build.ts";
 import { ingestFolder, slug } from "./ingest.ts";
 import { getMeta, listDocs, openDb, saveDocs, search, setMeta, tx, type Db } from "./store.ts";
-import { nextTasks, planReport, progress, reopen, reopenStale, startQueue, submit } from "./tasks.ts";
+import { history, nextTasks, planReport, progress, reopen, reopenStale, startQueue, submit } from "./tasks.ts";
 
 export const openEngine: OpenEngine = (home) => createEngine({ home });
 
@@ -65,6 +65,7 @@ export function createEngine(o: { home?: string; now?: () => number; voice?: Voi
       return { courseId, title: getMeta(db, "title")!, version: version(db), docs: listDocs(db), ...progress(db, now()) };
     },
     plan: (courseId) => planReport(course(courseId), now(), getMeta(course(courseId), "title")!),
+    history: (courseId) => history(course(courseId)),
     buildDir: (courseId) => buildDir(course(courseId), dirOf(courseId)),
     search: (courseId, query, limit) => search(course(courseId), query, limit),
     nextTasks: (courseId, max, unitId, stage) => nextTasks(course(courseId), now(), max, unitId, stage),
