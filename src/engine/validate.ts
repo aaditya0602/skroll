@@ -68,15 +68,24 @@ const short = (s: string) => (s.length > 60 ? `${s.slice(0, 57)}...` : s);
 
 export const checkOutline = (r: Result<"outline">, ctx: Context) =>
   collect((report) => {
+    // When a plan is extended, the context holds the plan so far and the result only what is added to it.
+    const units = [...ctx.units, ...r.units.filter((u) => !ctx.units.some((x) => x.id === u.id))];
     unique(r.units.map((u) => u.id), "Unit id", report);
-    unique(r.units.map((u) => String(u.order)), "Unit order", report);
+    unique(units.map((u) => String(u.order)), "Unit order", report);
     unique(r.objectives.map((o) => o.id), "Objective id", report);
     r.objectives.forEach((o, i) => {
-      known([o.unitId], r.units.map((u) => u.id), `objectives[${i}].unitId`, "unit", report);
+      const before = ctx.objectives.find((x) => x.id === o.id);
+      if (before && (before.text !== o.text || before.unitId !== o.unitId)) report(`objectives[${i}].id "${o.id}" already belongs to "${short(before.text)}". Give the new objective its own id.`);
+      known([o.unitId], units.map((u) => u.id), `objectives[${i}].unitId`, "unit", report);
       if (o.status === "supported" && !o.evidence.length) report(`objectives[${i}] is "supported" but cites no evidence. Cite the chunk that teaches it, or mark it "missing".`);
       checkEvidence(o.evidence, `objectives[${i}]`, ctx, report);
     });
-    if (r.objectives.every((o) => o.status === "missing")) report("Every objective is missing, so there is nothing to teach. Derive objectives from the material that exists.");
+    r.dates.forEach((d, i) => {
+      checkEvidence(d.evidence, `dates[${i}]`, ctx, report);
+      const day = Number(d.date.slice(8));
+      if (!d.evidence.some((e) => new RegExp(`(^|\\D)0?${day}(\\D|$)`).test(e.quote))) report(`dates[${i}]: the quote does not contain the day ${day}. Cite the line that states the date, or leave it out.`);
+    });
+    if (!ctx.units.length && r.objectives.every((o) => o.status === "missing")) report("Every objective is missing, so there is nothing to teach. Derive objectives from the material that exists.");
   });
 
 export const checkConcepts = (r: Result<"concepts">, unitId: string, ctx: Context) =>
@@ -84,10 +93,10 @@ export const checkConcepts = (r: Result<"concepts">, unitId: string, ctx: Contex
     const teachable = ctx.objectives.filter((o) => o.unitId === unitId && o.status !== "missing");
     const own = r.concepts.map((c) => c.id);
     unique(own, "Concept id", report);
-    for (const id of own) if (ctx.concepts.some((c) => c.id === id)) report(`Concept id "${id}" is already used in another unit.`);
+    for (const id of own) if (ctx.concepts.some((c) => c.id === id)) report(`Concept id "${id}" is already used in this course.`);
     const order = new Map(ctx.units.map((u) => [u.id, u.order]));
     const here = order.get(unitId) ?? 0;
-    const usable = [...ctx.concepts.filter((c) => (order.get(c.unitId) ?? 0) < here).map((c) => c.id), ...own];
+    const usable = [...ctx.concepts.filter((c) => (order.get(c.unitId) ?? 0) <= here).map((c) => c.id), ...own];
     r.concepts.forEach((c, i) => {
       const at = `concepts[${i}] (${c.id})`;
       if (c.unitId !== unitId) report(`${at}.unitId must be "${unitId}".`);
@@ -98,7 +107,7 @@ export const checkConcepts = (r: Result<"concepts">, unitId: string, ctx: Contex
       known(c.prerequisites, usable, `${at}.prerequisites`, "concept", report);
       checkEvidence(c.evidence, at, ctx, report);
     });
-    for (const o of teachable) if (o.status === "supported" && !r.concepts.some((c) => c.objectiveIds.includes(o.id))) report(`Objective "${o.id}" (${short(o.text)}) is not covered by any concept.`);
+    for (const o of teachable) if (o.status === "supported" && ![...ctx.concepts, ...r.concepts].some((c) => c.objectiveIds.includes(o.id))) report(`Objective "${o.id}" (${short(o.text)}) is not covered by any concept.`);
     // A re-planned unit must not pull the floor from under units planned after it.
     const everyId = [...own, ...ctx.concepts.map((c) => c.id)];
     for (const c of ctx.concepts) for (const p of c.prerequisites) if (!everyId.includes(p)) report(`Concept "${c.id}" in another unit needs "${p}". Keep a concept with that id.`);

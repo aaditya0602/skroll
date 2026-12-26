@@ -119,6 +119,11 @@ select, input[type="search"], .field input:not([type="range"]), .field textarea 
 .counts .hint { font-size: 13px; margin-top: 2px; }
 .missing { padding-left: 18px; margin-bottom: 8px; }
 .missing li + li { margin-top: 6px; }
+.exam { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.exam > h2 { margin: 0; }
+.exam > .btn { align-self: stretch; }
+.exam > .row .btn { flex: 1; }
+.btn small { font-size: 14px; font-weight: 550; }
 .where { border-top: 1px solid var(--app-line); padding-top: 14px; }
 
 /* ---- map ---- */
@@ -147,6 +152,8 @@ select, input[type="search"], .field input:not([type="range"]), .field textarea 
 .lesson { width: 100%; min-height: 52px; padding: 8px 12px; background: var(--app-tint); border-radius: 8px; display: flex; gap: 12px; align-items: center; text-align: left; font-weight: 600; line-height: 1.3; }
 .lesson svg { flex: none; color: var(--app-main); }
 .plain li + li .lesson { margin-top: 8px; }
+.lesson .note { color: var(--app-ink); font-weight: 400; font-size: 14px; margin-top: 2px; }
+.btn.wide { width: 100%; margin-top: 8px; }
 .unit .gap { margin-top: 10px; padding: 12px 14px; border: 1.5px dashed var(--app-line); border-radius: 8px; font-size: 14px; }
 .gap ul { padding-left: 18px; }
 
@@ -307,6 +314,18 @@ label.option.wrong > span:nth-of-type(2) { text-decoration: line-through; text-d
 .sheet h3 { font: 700 16px/1.3 var(--label); }
 .sheet form { display: flex; flex-direction: column; gap: 14px; }
 .sheet .radios input { accent-color: var(--mark); }
+/* Sheets opened from a plain page follow the page. */
+.sheet:not([data-theme]) { --bg: var(--app-bg); --ink: var(--app-ink); --muted: var(--app-soft); --mark: var(--app-main); --mark-text: var(--app-on); --panel: var(--app-tint); --rule: var(--app-line); --n: var(--app-bg); --n-text: var(--app-ink); --r: 8px; --label: Archivo, sans-serif; --body: Archivo, sans-serif; --display: Archivo, sans-serif; --display-weight: 700; --display-stretch: 100%; }
+.day { min-height: 48px; padding: 8px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.day b { flex: none; }
+.day span { text-align: right; }
+.day small { display: block; color: var(--muted); font-size: 13px; }
+.days li + li { border-top: 1px solid var(--rule); }
+.days summary { cursor: pointer; }
+.day span { margin-left: auto; }
+div.day { padding-right: 30px; }
+.days details[open] summary svg { transform: scaleY(-1); }
+.days details p { font-size: 15px; padding-bottom: 10px; }
 .claim { display: flex; flex-direction: column; gap: 6px; }
 .quote { padding: 10px 14px; background: var(--panel); border-radius: var(--r); font-size: 15px; }
 .quote blockquote::before { content: "\201C"; } .quote blockquote::after { content: "\201D"; }

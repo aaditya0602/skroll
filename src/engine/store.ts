@@ -5,6 +5,14 @@ import type { ParsedDoc } from "./ingest.ts";
 
 export type Db = DatabaseSync;
 
+const TASK_COLUMNS = `
+    id TEXT PRIMARY KEY, stage TEXT NOT NULL, unit_id TEXT, concept_id TEXT,
+    unit_ord INTEGER NOT NULL, concept_ord INTEGER NOT NULL,
+    state TEXT NOT NULL DEFAULT 'blocked', lease_until INTEGER NOT NULL DEFAULT 0,
+    failures INTEGER NOT NULL DEFAULT 0, rounds INTEGER NOT NULL DEFAULT 0,
+    errors TEXT NOT NULL DEFAULT '[]', draft TEXT, result TEXT`;
+
+/** old_tasks: tasks as they were before something was reopened, so finished work can be reused and built until its replacement passes. */
 const SCHEMA = `
   CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS docs (
@@ -14,12 +22,8 @@ const SCHEMA = `
     id TEXT PRIMARY KEY, doc_id TEXT NOT NULL, ord INTEGER NOT NULL, locator TEXT NOT NULL, title TEXT NOT NULL, text TEXT NOT NULL);
   CREATE INDEX IF NOT EXISTS chunks_by_doc ON chunks (doc_id, ord);
   CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts USING fts5(id UNINDEXED, title, text, tokenize = 'porter unicode61');
-  CREATE TABLE IF NOT EXISTS tasks (
-    id TEXT PRIMARY KEY, stage TEXT NOT NULL, unit_id TEXT, concept_id TEXT,
-    unit_ord INTEGER NOT NULL, concept_ord INTEGER NOT NULL,
-    state TEXT NOT NULL DEFAULT 'blocked', lease_until INTEGER NOT NULL DEFAULT 0,
-    failures INTEGER NOT NULL DEFAULT 0, rounds INTEGER NOT NULL DEFAULT 0,
-    errors TEXT NOT NULL DEFAULT '[]', draft TEXT, result TEXT);
+  CREATE TABLE IF NOT EXISTS tasks (${TASK_COLUMNS});
+  CREATE TABLE IF NOT EXISTS old_tasks (${TASK_COLUMNS});
   CREATE TABLE IF NOT EXISTS log (at INTEGER NOT NULL, task_id TEXT NOT NULL, outcome TEXT NOT NULL, reasons TEXT NOT NULL);
 `;
 
@@ -60,6 +64,9 @@ export function saveDocs(db: Db, docs: ParsedDoc[]): void {
     }
   });
 }
+
+export const allChunks = (db: Db) => db.prepare("SELECT id, doc_id AS docId, ord, text FROM chunks ORDER BY rowid").all() as unknown as { id: string; docId: string; ord: number; text: string }[];
+export const docHashes = (db: Db) => new Map((db.prepare("SELECT path, sha256 FROM docs WHERE status <> 'skipped'").all() as { path: string; sha256: string }[]).map((d) => [d.path, d.sha256]));
 
 export function listDocs(db: Db): DocReport[] {
   const rows = db.prepare("SELECT d.*, (SELECT count(*) FROM chunks c WHERE c.doc_id = d.id) AS chunks FROM docs d ORDER BY ord").all() as Record<string, never>[];

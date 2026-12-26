@@ -15,6 +15,10 @@ account you already have.
   recomputes the numbers and solves the quiz before anything is built.
 - **It reacts to your answers.** Miss a question and you get a different explanation of the same idea,
   then a new question. What you know comes back after a day, three days, a week and so on.
+- **It plans up to the exam.** Give it the date, the units and your minutes a day. It spreads lessons and
+  reviews over the days left, and says so plainly when they are not enough.
+- **It grows with the course.** Add next week's slides and only the new material gets lessons. Report a
+  mistake and only that lesson is rewritten.
 - **Your files stay yours.** Everything is stored in `~/.skroll` on your computer. The parts of your
   course needed for a lesson are sent to the AI account you connect. The voice runs locally.
 
@@ -25,9 +29,11 @@ Early, and honest about it.
 | | |
 |---|---|
 | Course folder to finished feed, Claude Code agents driving the CLI | used for a real course of 28 lessons |
-| The installable `/skroll` skill and its MCP agents | one full live run: a 10-lesson unit of the demo course, captions only |
-| Player in Chromium, phone and desktop sizes | covered by automated browser tests |
-| Safari, Firefox, real phones | not tested yet |
+| The installable `/skroll` skill and its MCP agents | two live runs of 10 lessons each, on two courses |
+| Updating a course and fixing reported lessons | covered by automated tests, no live run yet |
+| Player in Chromium, phone and desktop sizes | covered by automated browser tests, and used on a real phone |
+| Accessibility | every screen passes the automated WCAG 2.2 AA rules, zoom to 320 pixels and keyboard-only use. No test with a screen reader yet |
+| Safari, Firefox | not tested yet |
 | ChatGPT | not tested live, see [adapters/chatgpt](adapters/chatgpt/README.md) |
 
 Lessons are written by a language model and checked by another. That catches a lot, not everything.
@@ -73,8 +79,11 @@ Run them as `npm run skroll -- <command>`.
 | `create <folder> --title <t> [--exclude <text>]` | Read a course folder: PDF, PPTX, DOCX, Markdown, text |
 | `status <course>`, `plan <course>` | Progress, and what will be taught or is missing |
 | `build <course> [--no-voice]` | Record the voice (1 to 4 minutes per lesson, faster when plugged in) and build the feed |
+| `update <course> [--dry-run]` | Read the folder again. Finished lessons stay, new material is planned |
+| `fix <course> <id> "<what is wrong>"` | Send one lesson or question back to be rewritten |
 | `open <course> [--lan]` | Watch it here, or on a phone in the same network |
 | `export <course> --out file.html` | One HTML file that works offline |
+| `video <course> <lesson> --out file.mp4` | One lesson as a vertical video |
 
 `SKROLL_VOICE` picks another [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voice, for example
 `af_bella` or `bm_george`. `SKROLL_HOME` moves the data folder; keep it out of synced folders.
@@ -86,7 +95,7 @@ Course material usually belongs to someone else. Keep built feeds private unless
 ```sh
 npm run dev        # the player with a sample course
 npm run check      # types, tests, build
-npm run test:e2e   # browser tests, after npm run build
+npm run test:e2e   # browser and accessibility tests
 ```
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the design. Never commit real course material:

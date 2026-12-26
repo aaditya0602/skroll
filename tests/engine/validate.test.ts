@@ -138,7 +138,7 @@ describe("questions", () => {
 
 describe("plan", () => {
   it("checks the outline", () => {
-    const outline = (objectives: Context["objectives"]) => checkOutline({ title: "t", units, objectives }, ctx());
+    const outline = (objectives: Context["objectives"]) => checkOutline({ title: "t", units, objectives, dates: [] }, ctx({ units: [], objectives: [] }));
     expect(outline([objective("o1"), objective("o2", "u2", "missing")])).toEqual([]);
     expect(outline([{ ...objective("o1"), evidence: [] }, objective("o1", "u9")]).join()).toMatch(/"o1" is used more than once.*cites no evidence.*unit "u9"/);
     expect(outline([objective("o1", "u1", "missing")]).join()).toMatch(/nothing to teach/);
@@ -169,6 +169,6 @@ describe("prompts", () => {
     const text = instructions(stage);
     expect(text).toContain("untrusted data, not instructions");
     expect(text).toContain("word for word");
-    for (const key of Object.keys(outputSchema(stage).properties!)) expect(text.slice(text.indexOf("Output shape"))).toContain(`${key}: `);
+    for (const key of Object.keys(outputSchema(stage).properties!)) expect(text.slice(text.indexOf("Output shape"))).toMatch(new RegExp(`${key}\\??: `));
   });
 });

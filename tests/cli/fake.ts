@@ -31,6 +31,7 @@ export function fakeEngine(dir?: string) {
           { id: "o2", unitId: "u1", text: "Explain swapping", evidence: [], status: "missing" },
         ],
         concepts: [{ id: "c2", unitId: "u1", objectiveIds: ["o1"], title: "Free lists", summary: "s", prerequisites: ["c1"], evidence: [], difficulty: 1 }],
+        dates: [{ label: "Final quiz", date: "2027-02-23", kind: "exam", evidence: [] }],
         tasks: [
           { taskId: "outline", stage: "outline", subject: null, status: "accepted", errors: [] },
           { taskId: "concepts:u1", stage: "concepts", subject: "u1", status: "accepted", errors: [] },
@@ -66,6 +67,16 @@ export function fakeEngine(dir?: string) {
     reopen(c, t, f) {
       known(c);
       log("reopen", t, f);
+    },
+    async updateCourse(c, o) {
+      known(c);
+      log("update", o);
+      return { added: ["l4.pdf"], changed: [], removed: [], exclude: o?.exclude ?? ["exams"], reopened: ["lesson:c2"], planning: true };
+    },
+    fix(c, id, note) {
+      known(c);
+      log("fix", id, note);
+      return "lesson:c2";
     },
     async build(c, o) {
       known(c);

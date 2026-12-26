@@ -1,5 +1,5 @@
 /** Public surface of the engine. CLI and MCP call only this. */
-import type { Concept, CourseBundle, Objective, Stage, Unit } from "../schema/index.ts";
+import type { Concept, CourseBundle, CourseDate, Objective, Stage, Unit } from "../schema/index.ts";
 
 export class SkrollError extends Error {
   readonly code: string;
@@ -25,8 +25,26 @@ export interface DocReport {
 export interface CreateOptions {
   folder: string; // absolute, chosen by the user
   title: string;
-  /** Glob-free, case-insensitive path fragments to leave out, e.g. ["past finals"]. */
+  /** Glob-free, case-insensitive path fragments to leave out, e.g. ["past finals"]. Remembered for later updates. */
   exclude?: string[];
+}
+
+export interface UpdateOptions {
+  /** Replaces what was left out so far. */
+  exclude?: string[];
+  /** Only report what is different. */
+  dryRun?: boolean;
+}
+/** Paths are relative to the course folder. */
+export interface UpdateResult {
+  added: string[];
+  changed: string[];
+  removed: string[];
+  exclude: string[];
+  /** Lessons and questions that quote something the files no longer say. Their writers get them back. */
+  reopened: string[];
+  /** There are new pages, so a planner task is waiting that adds to the plan. */
+  planning: boolean;
 }
 
 export interface SearchHit {
@@ -76,6 +94,7 @@ export interface CoursePlan {
   units: Unit[];
   objectives: Objective[];
   concepts: Concept[];
+  dates: CourseDate[];
   /** `subject` is the unit id for concepts tasks, the concept id for later stages, null for outline. */
   tasks: { taskId: string; stage: Stage; subject: string | null; status: TaskStatus; errors: string[] }[];
 }
@@ -99,6 +118,8 @@ export interface BuildResult {
 
 export interface Engine {
   createCourse(o: CreateOptions): Promise<{ courseId: string; docs: DocReport[] }>;
+  /** Reads the course folder again. Finished lessons stay unless their source changed. */
+  updateCourse(courseId: string, o?: UpdateOptions): Promise<UpdateResult>;
   listCourses(): { courseId: string; title: string; version: number }[];
   status(courseId: string): CourseStatus;
   plan(courseId: string): CoursePlan;
@@ -115,6 +136,8 @@ export interface Engine {
   submit(courseId: string, taskId: string, result: unknown): SubmitResult;
   /** Reviewer decision for a needs_review task or an accepted plan item. */
   reopen(courseId: string, taskId: string, feedback: string): void;
+  /** Sends one lesson back because of what a learner reported. `id` is a reel or question id. Returns the reopened task. */
+  fix(courseId: string, id: string, note: string): string;
   build(courseId: string, o?: { voice?: boolean }): Promise<BuildResult>;
   /** Single self-contained HTML with everything inlined. Returns the file path. */
   exportHtml(courseId: string, outFile?: string): Promise<string>;

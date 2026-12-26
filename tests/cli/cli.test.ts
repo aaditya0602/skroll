@@ -36,6 +36,16 @@ describe("cli", () => {
     expect(JSON.parse((await cli(["status", "demo", "--json"])).out).courseId).toBe("demo");
   });
 
+  it("updates a course, fixes a lesson and explains itself", async () => {
+    const dry = await cli(["update", "demo", "--dry-run"]);
+    expect(dry.calls[0]).toEqual(["update", { exclude: undefined, dryRun: true }]);
+    for (const part of ["Nothing was changed", "l4.pdf", "Left out:\n  exams", "There are new pages to plan"]) expect(dry.out).toContain(part);
+    expect((await cli(["update", "demo", "--exclude", "x"])).calls[0]).toEqual(["update", { exclude: ["x"], dryRun: false }]);
+    expect((await cli(["fix", "demo", "r1", "The arrow is backwards."])).calls[0]).toEqual(["fix", "r1", "The arrow is backwards."]);
+    expect((await cli(["fix", "demo", "r1"])).code).toBe(1);
+    expect((await cli(["video", "demo", "nope"])).err).toMatch(/no lesson "nope"/);
+  });
+
   it("writes task packets to --out", async () => {
     const file = join(tmp, "p.json");
     const r = await cli(["next", "demo", "--max", "2", "--unit", "u1", "--stage", "lesson", "--out", file]);

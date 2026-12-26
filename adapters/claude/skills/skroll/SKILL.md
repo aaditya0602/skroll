@@ -1,7 +1,7 @@
 ---
 name: skroll
-description: Turn a course folder into a private feed of short animated lessons with Skroll. Use for /skroll create|continue|status|build|publish|open, or when the user asks to study a course as reels.
-argument-hint: create <folder> | continue [unit] | status | build | publish | open
+description: Turn a course folder into a private feed of short animated lessons with Skroll. Use for /skroll create|continue|update|fix|status|build|video|publish|open, or when the user asks to study a course as reels or reports a mistake in a lesson.
+argument-hint: create <folder> | continue [unit] | update | fix | status | build | video | publish | open
 ---
 
 # Skroll
@@ -25,6 +25,17 @@ Add `--json` when you need to parse output. If unsure about the setup, run `skro
   solutions, even when the user named the whole folder. Skip only if they already said. Show the document
   inventory, including anything partial, unreadable or skipped. Then run the loop.
 - `continue [unit]`: find the course with `skroll list`, check `skroll status <course>`, run the loop.
+- `update`: the folder has new or changed files. First `skroll update <course> --dry-run` and show what was
+  added, changed, removed and left out. Ask whether any of the added files should be left out, then run it without
+  `--dry-run`. `--exclude` replaces the whole list, so repeat what was left out before. Finished lessons
+  stay. If a planner task is waiting, run the loop: the plan checkpoint then covers only what was added.
+  Finish with `build`.
+- `fix`: the user reports a problem, in their own words or as a list copied from the player's Settings.
+  For each one `skroll fix <course> <reelId|questionId> "<what is wrong>"`, then the loop, then `build`.
+  The old version stays playable until the new one passes its check. Tell the user when the checker
+  found that the lesson was right.
+- `video`: `skroll video <course> <reelId> [--out file.mp4]` saves one lesson as a vertical video. It takes about as
+  long as the lesson lasts. The file holds course material: do not upload it anywhere.
 - `status`: `skroll status <course>`. Report playable units, tasks needing review, missing objectives.
 - `build`: `skroll build <course>`. Recording the voice takes 1 to 4 minutes per lesson, longest on battery,
   so always run it in the background and tell the user how long to expect. It prints `Voice 3/20` as it
@@ -58,14 +69,14 @@ context. Read only the task counts from `skroll status <course>` (plus `skroll p
 3. Each replies with one status line. When the batch is done, go back to step 1. A check that
    replies `sent_back` makes the lesson or assess task ready again; that is normal.
 4. Stop when the requested unit (default: the first) is listed under playable units. Then `build`,
-   `open` a preview and report: what is playable, what needs review, what is missing, and
+   `open` a preview and report (mention that Home can plan the days up to an exam): what is playable, what needs review, what is missing, and
    what was sent back and why (`skroll history <course>`). Do not start
    the next unit unless asked. If a batch changes no counts, stop and report instead of retrying.
 
 **Plan checkpoint.** When the outline and concepts tasks are accepted, and before any lesson agent,
 run `skroll plan <course>`, show the user the plan and wait for their approval. For changes:
 `skroll reopen <course> <taskId> "<feedback>"` with the task id from the plan, run the planner again
-and show the new plan.
+and show the new plan. Lessons whose concept did not change are kept.
 
 The agents' models are set by the `model:` line in `~/.claude/agents/skroll-*.md`.
 

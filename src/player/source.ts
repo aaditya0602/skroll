@@ -8,6 +8,8 @@ export interface Source {
   audio(reel: Reel): Promise<string | null>;
   /** Asks the host for more room, where there is a host. Call from a click. */
   expand?(): void;
+  /** Puts a message from the learner into the chat the course is open in, where there is one. */
+  ask?(text: string): Promise<void>;
 }
 export class SourceError extends Error {
   hint: string;
@@ -73,6 +75,10 @@ async function fromHost(): Promise<Source> {
         cache.set(reel.id, hit);
       }
       return hit;
+    },
+    async ask(text) {
+      const { isError } = await app.sendMessage({ role: "user", content: [{ type: "text", text }] });
+      if (isError) throw new Error("The chat did not take the message.");
     },
     expand() {
       if (app.getHostContext()?.availableDisplayModes?.includes("fullscreen")) app.requestDisplayMode({ mode: "fullscreen" }).catch(() => {});

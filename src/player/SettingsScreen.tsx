@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { useApp } from "./app-state.ts";
+import { openReports, useApp } from "./app-state.ts";
 import { exportText, importText } from "./storage.ts";
+import { Send } from "./ui/Send.tsx";
 
 export function SettingsScreen() {
   const app = useApp();
@@ -8,6 +9,8 @@ export function SettingsScreen() {
   const [out, setOut] = useState<string | null>(null), [copied, setCopied] = useState("");
   const [paste, setPaste] = useState(""), [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
   const [sure, setSure] = useState(false);
+
+  const reports = openReports(bundle, events).map((e) => ({ e, id: e.questionId ?? e.reelId!, title: e.questionId ? bundle.questions.find((q) => q.id === e.questionId)?.prompt : bundle.reels.find((r) => r.id === e.reelId)?.title })).filter((r) => r.title);
 
   const bring = async (text: string) => {
     try {
@@ -50,6 +53,15 @@ export function SettingsScreen() {
         </div>
         {note && <p role="status" className={note.bad ? "warn" : "hint"}>{note.text}</p>}
       </section>
+
+      {reports.length > 0 && (
+        <section>
+          <h2>Problems you reported</h2>
+          <ul className="missing">{reports.map(({ e, title }) => <li key={e.eventId}>{title}<span className="hint"> {e.note}</span></li>)}</ul>
+          <p className="hint">Hand these to the assistant that builds your course. It rewrites those lessons and leaves the rest alone.</p>
+          <Send label="Copy for your assistant" text={`Fix these problems I reported in the Skroll course "${bundle.courseId}":\n${reports.map((r) => `- ${r.id} ("${r.title}"): ${r.e.note}`).join("\n")}`} />
+        </section>
+      )}
 
       <section>
         <h2>Erase progress</h2>

@@ -5,7 +5,7 @@ import { type Answered, sourceLine, useApp } from "./app-state.ts";
 import { noise } from "./geometry.ts";
 import { Icon } from "./icons.tsx";
 import { type Look, lookVars } from "./look.ts";
-import { Quote } from "./ReelView.tsx";
+import { Quote, Report } from "./ReelView.tsx";
 import { Sheet } from "./ui/Sheet.tsx";
 
 type Confidence = NonNullable<StudyEvent["confidence"]>;
@@ -21,10 +21,10 @@ export function shuffled<T extends { id: string }>(list: T[], seed: string, avoi
 interface Props { q: Question; why: Extract<FeedItem, { kind: "question" }>["why"]; look: Look; done?: Answered; nextLabel: string; onAnswer(a: Answer, c?: Confidence): void; onNext(): void; onBack(): void }
 
 export function QuestionCard({ q, why, look, done, nextLabel, onAnswer, onNext, onBack }: Props) {
-  const { bundle } = useApp();
+  const { bundle, record } = useApp();
   const [draft, setDraft] = useState<Answer | null>(done?.answer ?? null);
   const [sure, setSure] = useState<Confidence>();
-  const [source, setSource] = useState(false);
+  const [drawer, setDrawer] = useState<"source" | "report" | null>(null);
   const result = useRef<HTMLDivElement>(null), wasDone = useRef(!!done);
   useEffect(() => {
     if (done && !wasDone.current) { result.current?.focus({ preventScroll: true }); result.current?.scrollIntoView({ block: "nearest" }); }
@@ -37,6 +37,7 @@ export function QuestionCard({ q, why, look, done, nextLabel, onAnswer, onNext, 
       <header className="reel-top">
         <button className="icon-btn" onClick={onBack} aria-label="Back to home"><Icon name="back" /></button>
         <div className="reel-name"><b>{bundle.concepts.find((c) => c.id === q.conceptId)?.title}</b><span>{WHY[why]}</span></div>
+        <button className="icon-btn" onClick={() => setDrawer("report")} aria-label="Report this question"><Icon name="report" /></button>
       </header>
       <form className="q-scroll" onSubmit={(e) => { e.preventDefault(); if (draft && !done) onAnswer(draft, sure); }}>
         <h2>{q.prompt}</h2>
@@ -58,13 +59,14 @@ export function QuestionCard({ q, why, look, done, nextLabel, onAnswer, onNext, 
             {!done.grade.correct && <Truth q={q} />}
             <p>{q.rationale}</p>
             <div className="row">
-              <button type="button" className="btn quiet" onClick={() => setSource(true)}>Source</button>
+              <button type="button" className="btn quiet" onClick={() => setDrawer("source")}>Source</button>
               <button type="button" className="btn" onClick={onNext}>{nextLabel}<Icon name="down" size={20} /></button>
             </div>
           </div>
         )}
       </form>
-      {source && <Sheet title="Source" theme={look.id} style={lookVars(look)} onClose={() => setSource(false)}>{q.evidence.map((e, i) => <Quote key={i} text={e.quote} from={sourceLine(bundle, e)} />)}</Sheet>}
+      {drawer === "report" && <Sheet title="Report a problem" theme={look.id} style={lookVars(look)} onClose={() => setDrawer(null)}><Report reasons={["The answer is wrong", "More than one answer is right", "It is confusing", "Something else"]} about="this question" back="Back to the question" onSend={(note) => record("report", { questionId: q.id, conceptId: q.conceptId, note })} onClose={() => setDrawer(null)} /></Sheet>}
+      {drawer === "source" && <Sheet title="Source" theme={look.id} style={lookVars(look)} onClose={() => setDrawer(null)}>{q.evidence.map((e, i) => <Quote key={i} text={e.quote} from={sourceLine(bundle, e)} />)}</Sheet>}
     </section>
   );
 }

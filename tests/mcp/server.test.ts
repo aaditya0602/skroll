@@ -36,7 +36,7 @@ describe("mcp server", () => {
   it("lists tools with schemas, annotations and UI metadata", async () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(
-      ["build", "create_course", "export", "get_audio", "get_course_status", "next_task", "open_course", "review_plan", "search_sources", "submit_task"].map((n) => `skroll_${n}`),
+      ["build", "create_course", "export", "fix_lesson", "get_audio", "get_course_status", "next_task", "open_course", "review_plan", "search_sources", "submit_task", "update_course"].map((n) => `skroll_${n}`),
     );
     for (const t of tools) {
       expect(t.description).toBeTruthy();
@@ -88,6 +88,13 @@ describe("mcp server", () => {
     await call("skroll_submit_task", { courseId: "demo", taskId: "outline", result: '{"b":2}' });
     expect(last()).toEqual(["submit", "outline", { b: 2 }]);
     expect((await call("skroll_submit_task", { courseId: "demo", taskId: "outline", result: "{" })).error).toBe(true);
+  });
+
+  it("updates a course and sends a reported lesson back", async () => {
+    expect(JSON.parse((await call("skroll_update_course", { courseId: "demo", dryRun: true })).text).added).toEqual(["l4.pdf"]);
+    expect(last()).toEqual(["update", { dryRun: true, exclude: undefined }]);
+    expect(JSON.parse((await call("skroll_fix_lesson", { courseId: "demo", id: "r1", note: "The arrow is backwards." })).text)).toEqual({ reopened: "lesson:c2" });
+    expect(last()).toEqual(["fix", "r1", "The arrow is backwards."]);
   });
 
   it("reviews and reopens the plan, builds and exports inside the course folder", async () => {

@@ -227,14 +227,14 @@ describe("reopen", () => {
     rmSync(join(folder, "lecture-2-hashing.pptx"));
     writeFileSync(join(folder, "lecture-2-hashing.md"), "# Hashing\nThe lecture was rewritten and says none of the old things now.");
     await engine.createCourse({ folder, title: "Demo" });
-    expect(engine.nextTasks(courseId)[0]).toMatchObject({ taskId: "lesson:hash-collisions", repair: [expect.stringContaining("course files changed")] });
+    expect(engine.nextTasks(courseId, 1, undefined, "lesson")[0]).toMatchObject({ taskId: "lesson:hash-collisions", repair: [expect.stringContaining("course files changed")] });
   });
 });
 
 describe("plan", () => {
   it("is available before the outline, after it, and names the latest errors", async () => {
     const { engine, courseId } = await demoAt("outline");
-    expect(engine.plan(courseId)).toEqual({ title: "Demo", units: [], objectives: [], concepts: [], tasks: [{ taskId: "outline", stage: "outline", subject: null, status: "leased", errors: [] }] });
+    expect(engine.plan(courseId)).toEqual({ title: "Demo", units: [], objectives: [], concepts: [], dates: [], tasks: [{ taskId: "outline", stage: "outline", subject: null, status: "leased", errors: [] }] });
     engine.submit(courseId, "outline", { title: "x" });
     expect(engine.plan(courseId).tasks[0]!.errors).toEqual([expect.stringContaining("units"), expect.stringContaining("objectives")]);
     const errors = engine.plan(courseId).tasks[0]!.errors;

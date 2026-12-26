@@ -182,7 +182,7 @@ export const openStorage = (courseId: string): Storage =>
 
 export const exportText = (courseId: string, events: StudyEvent[]) => JSON.stringify({ skroll: 1, courseId, events });
 
-const KINDS = ["reel-open", "reel-finish", "reel-skip", "answer", "bookmark", "unbookmark", "report", "sim-used"];
+const KINDS = ["reel-open", "reel-finish", "reel-skip", "answer", "bookmark", "unbookmark", "report", "sim-used", "note", "exam"];
 /** Reads an export. Anything that does not look like one of our events is dropped. */
 export function importText(courseId: string, text: string): StudyEvent[] {
   let data: { skroll?: number; courseId?: string; events?: unknown };

@@ -23,6 +23,7 @@ export async function openHome(page: Page) {
 }
 /** Opens a lesson from the map, which is a tab on phones and always there on desktop. */
 export async function openLesson(page: Page, concept: string) {
+  await page.locator(".tabs").waitFor(); // right after a reload there is nothing yet
   const tab = page.getByRole("button", { name: "Map", exact: true });
   if (await tab.count()) await tab.click();
   await page.locator(".concept", { hasText: concept }).click();

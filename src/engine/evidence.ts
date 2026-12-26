@@ -61,6 +61,9 @@ export function outlineEvidence(db: Db): SearchHit[] {
   return pack(db, [...ranked.flatMap((d) => d.chunks), ...goals].map((c) => c.chunkId), PLANNER_CHARS);
 }
 
+/** What the planner reads when files were added or changed: only the pages that are new. */
+export const newEvidence = (db: Db, chunkIds: string[]): SearchHit[] => pack(db, chunkIds, PLANNER_CHARS);
+
 /** All documents with their page titles. A page's chunkId is docId + "#" + key. */
 export function documentListing(db: Db, only?: Set<string>) {
   let budget = LISTING_CHARS;

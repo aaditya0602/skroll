@@ -1,10 +1,10 @@
 /** The Learning contract. This file is feed order: what goes into a session and how an answer changes it. */
 import type { Concept, CourseBundle, StudyEvent } from "../schema/index.ts";
 import type { FeedItem, Learning, SessionMode } from "./api.ts";
+import { QUESTION_MS, currentExam, examPlan } from "./exam.ts";
 import { MINUTE, conceptOf, grade, mergeEvents, progress } from "./rules.ts";
 
 const DEFAULT_MINUTES = 12;
-const QUESTION_MS = 35_000;
 /** A miss or repair within this window belongs to the current session. */
 const SESSION_WINDOW = 30 * MINUTE;
 
@@ -60,8 +60,14 @@ export function planSession(bundle: CourseBundle, events: StudyEvent[], mode: Se
       const remedial = reel(c.id, "remedial", "repair");
       return [...(remedial.length ? remedial : reel(c.id, "core", "review")), ...question(c.id, "review")];
     });
+  } else if (mode.kind === "saved") {
+    blocks = mode.reelIds.flatMap((id) => {
+      const r = bundle.reels.find((x) => x.id === id);
+      return r ? [[{ kind: "reel", reelId: id, why: "review" }, ...question(r.conceptId, "review")] satisfies FeedItem[]] : [];
+    });
   } else {
-    const inScope = bundle.concepts.filter((c) => mode.kind !== "unit" || c.unitId === mode.unitId);
+    const units = mode.kind === "unit" ? [mode.unitId] : mode.kind === "exam" ? mode.unitIds : null;
+    const inScope = bundle.concepts.filter((c) => !units || units.includes(c.unitId));
     // A miss whose second explanation was never finished comes first: the student stopped in the middle of it.
     const repairs = inScope.flatMap((c) => {
       const own = mergeEvents(events, []).filter((e) => conceptOf(bundle, e) === c.id);
@@ -81,26 +87,29 @@ export function planSession(bundle: CourseBundle, events: StudyEvent[], mode: Se
     // Seen already, or nothing to show: either way it cannot hold back what depends on it.
     const known = new Set(bundle.concepts.filter((c) => state.get(c.id)!.state !== "new" || !hasContent(c.id)).map((c) => c.id));
     const news: FeedItem[][] = [];
-    /** Unit mode: introduce a missing outside prerequisite (and its own) with just its core reel. */
+    /** Limited to some units: introduce a missing outside prerequisite (and its own) with just its core reel. */
     const require = (id: string): boolean => {
       if (known.has(id)) return true;
       const c = bundle.concepts.find((x) => x.id === id);
       if (!c) return true;
-      if (mode.kind !== "unit" || c.unitId === mode.unitId || !c.prerequisites.every(require)) return false;
+      if (!units || units.includes(c.unitId) || !c.prerequisites.every(require)) return false;
       const core = reel(id, "core", "prerequisite");
       news.push(core.length ? core : question(id, "practice"));
       known.add(id);
       return true;
     };
+    let fresh = 0;
     for (const c of inScope) {
+      if (mode.kind === "exam" && fresh >= mode.fresh) break;
       const p = state.get(c.id)!;
       if (p.attempts > 0 || !hasContent(c.id)) continue;
       if (p.state === "seen") {
         const q = question(c.id, "practice"); // watched but never answered: ask, do not replay
-        if (q.length) news.push(q);
+        if (q.length) { news.push(q); fresh++; }
       } else if (c.prerequisites.every(require)) {
         news.push([...reel(c.id, "core", "new"), ...question(c.id, "practice")]);
         known.add(c.id);
+        fresh++;
       }
     }
 
@@ -109,9 +118,15 @@ export function planSession(bundle: CourseBundle, events: StudyEvent[], mode: Se
     for (let n = 0, r = 4; n < news.length || r < reviews.length; n += 2, r++) {
       blocks.push(...news.slice(n, n + 2), ...reviews.slice(r, r + 1));
     }
+    if (mode.kind === "exam" && (mode.all || !blocks.length)) {
+      const used = new Set(blocks.flat().flatMap((i) => (i.kind === "question" ? [i.questionId] : [])));
+      const last = new Map(mergeEvents(events, []).flatMap((e) => (e.kind === "answer" ? [[conceptOf(bundle, e), Date.parse(e.at)] as const] : [])));
+      const known = inScope.filter((c) => state.get(c.id)!.attempts > 0).sort((a, b) => Number(state.get(b.id)!.state === "shaky") - Number(state.get(a.id)!.state === "shaky") || last.get(a.id)! - last.get(b.id)!);
+      blocks.push(...known.map((c) => question(c.id, "review")).filter(([q]) => q?.kind === "question" && !used.has(q.questionId)));
+    }
   }
 
-  const budget = (mode.kind === "quick" ? mode.minutes : DEFAULT_MINUTES) * MINUTE;
+  const budget = mode.kind === "saved" ? Infinity : (mode.kind === "quick" || mode.kind === "exam" ? mode.minutes : DEFAULT_MINUTES) * MINUTE;
   const items: FeedItem[] = [];
   let ms = 0;
   for (const block of blocks) {
@@ -200,4 +215,4 @@ function retotal(bundle: CourseBundle, before: FeedItem[], after: FeedItem[]): F
   );
 }
 
-export const learning: Learning = { grade, progress, planSession, react, mergeEvents };
+export const learning: Learning = { grade, progress, planSession, react, currentExam, examPlan, mergeEvents };

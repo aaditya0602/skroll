@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FeedItem } from "../learning/api.ts";
 import type { Reel } from "../schema/index.ts";
-import { sourceLine, useApp } from "./app-state.ts";
+import { noteOn, sourceLine, useApp } from "./app-state.ts";
 import { Icon, type IconName } from "./icons.tsx";
 import { type Look, lookVars } from "./look.ts";
 import { beatsOf, clockText, locate, sceneSpans } from "./playback.ts";
 import { ReelStage } from "./ReelStage.tsx";
 import { SimPanel } from "./sims/index.tsx";
+import { Send } from "./ui/Send.tsx";
 import { Sheet } from "./ui/Sheet.tsx";
 import { useClock } from "./useClock.ts";
 
 const WHY: Record<Extract<FeedItem, { kind: "reel" }>["why"], string> = { new: "New", review: "Review", repair: "Another way in", prerequisite: "Needed first" };
-type Drawer = "explain" | "source" | "report" | "sim";
+type Drawer = "explain" | "source" | "report" | "sim" | "saved";
 
 interface Props { reel: Reel; why: Extract<FeedItem, { kind: "reel" }>["why"]; look: Look; active: boolean; autoplay: boolean; w: number; h: number; nextLabel: string; onNext(): void; onBack(): void }
 
@@ -99,7 +100,7 @@ export function ReelView({ reel, why, look, active, autoplay, w, h, nextLabel, o
       <footer className="reel-foot">
         <Scrubber reel={reel} t={clock.t} onSeek={clock.seek} onStep={step} />
         <div className="acts">
-          {action("save", saved ? "Saved" : "Save", () => app.record(saved ? "unbookmark" : "bookmark", about), { pressed: saved, fill: saved })}
+          {action("save", saved ? "Saved" : "Save", () => (saved ? setDrawer("saved") : app.record("bookmark", about)), { pressed: saved, fill: saved })}
           {action("source", "Source", () => setDrawer("source"))}
           {action("explain", "Explain more", () => setDrawer("explain"))}
           {reel.sim && action("sim", "Try it", () => { setDrawer("sim"); app.record("sim-used", about); })}
@@ -112,10 +113,16 @@ export function ReelView({ reel, why, look, active, autoplay, w, h, nextLabel, o
           {reel.deeper.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
           <h3>Where this comes from</h3>
           {reel.deeper.evidence.map((e, i) => <Quote key={i} text={e.quote} from={sourceLine(app.bundle, e)} />)}
+          <Ask reel={reel} />
+        </Sheet>
+      )}
+      {drawer === "saved" && (
+        <Sheet title="Saved lesson" theme={look.id} style={lookVars(look)} onClose={() => setDrawer(null)}>
+          <Saved note={noteOn(app.events, reel.id)} onSave={(note) => { app.record("note", { ...about, note }); setDrawer(null); }} onRemove={() => { app.record("unbookmark", about); setDrawer(null); }} />
         </Sheet>
       )}
       {drawer === "source" && <Sheet title="Source" theme={look.id} style={lookVars(look)} onClose={() => setDrawer(null)}><Sources reel={reel} /></Sheet>}
-      {drawer === "report" && <Sheet title="Report a problem" theme={look.id} style={lookVars(look)} onClose={() => setDrawer(null)}><Report scene={locate(reel.timeline, clock.t).scene + 1} onSend={(note) => app.record("report", { ...about, note })} onClose={() => setDrawer(null)} /></Sheet>}
+      {drawer === "report" && <Sheet title="Report a problem" theme={look.id} style={lookVars(look)} onClose={() => setDrawer(null)}><Report about={`scene ${locate(reel.timeline, clock.t).scene + 1}`} back="Back to the lesson" reasons={["Something is wrong", "It is confusing", "The picture is broken", "Something else"]} onSend={(note) => app.record("report", { ...about, note })} onClose={() => setDrawer(null)} /></Sheet>}
       {drawer === "sim" && reel.sim && <Sheet title="Try it" tall theme={look.id} style={lookVars(look)} onClose={() => setDrawer(null)}><SimPanel sim={reel.sim} /></Sheet>}
     </section>
   );
@@ -153,14 +160,45 @@ function Sources({ reel }: { reel: Reel }) {
   );
 }
 
-const REASONS = ["Something is wrong", "It is confusing", "The picture is broken", "Something else"];
-function Report({ scene, onSend, onClose }: { scene: number; onSend(note: string): void; onClose(): void }) {
-  const [reason, setReason] = useState(REASONS[0]!), [text, setText] = useState(""), [sent, setSent] = useState(false);
-  if (sent) return <><p role="status">Noted. The report is kept with your progress, and goes along when you export it.</p><button className="btn" onClick={onClose}>Back to the lesson</button></>;
+/** A question for the chat, with the lesson and its sources attached, so the answer starts from the course. */
+function Ask({ reel }: { reel: Reel }) {
+  const { bundle } = useApp();
+  const [text, setText] = useState("");
+  const quotes = [...new Set([...reel.claims.flatMap((c) => c.evidence), ...reel.deeper.evidence].map((e) => `> ${e.quote} (${sourceLine(bundle, e)})`))];
+  const message = [
+    `I am studying "${bundle.title}" and have a question about the lesson "${reel.title}".`,
+    `My question: ${text.trim()}`,
+    `The lesson says:\n${reel.claims.map((c) => `- ${c.text}`).join("\n")}`,
+    ...(quotes.length ? [`It is based on these lines from my course files:\n${quotes.join("\n")}`] : []),
+    `Answer from this material first, and tell me when you add something it does not say. If Skroll is connected, you can search the course "${bundle.courseId}" for more.`,
+  ].join("\n\n");
   return (
-    <form onSubmit={(e) => { e.preventDefault(); onSend(`Scene ${scene}. ${reason}. ${text.trim()}`.trim().slice(0, 300)); setSent(true); }}>
-      <fieldset className="radios"><legend>What is the problem in scene {scene}?</legend>
-        {REASONS.map((r) => <label key={r}><input type="radio" name="reason" checked={reason === r} onChange={() => setReason(r)} />{r}</label>)}
+    <>
+      <h3>Still stuck?</h3>
+      <label className="field">Ask your assistant<textarea rows={2} maxLength={600} placeholder="What I do not get is..." value={text} onChange={(e) => setText(e.target.value)} /></label>
+      <Send label="Copy question with sources" text={message} disabled={!text.trim()} />
+    </>
+  );
+}
+
+function Saved({ note, onSave, onRemove }: { note: string; onSave(note: string): void; onRemove(): void }) {
+  const [text, setText] = useState(note);
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); onSave(text.trim()); }}>
+      <label className="field">Your note<textarea rows={3} maxLength={300} value={text} onChange={(e) => setText(e.target.value)} /></label>
+      <button className="btn" disabled={text.trim() === note}>Save note</button>
+      <button type="button" className="btn quiet" onClick={onRemove}>Remove from saved</button>
+    </form>
+  );
+}
+
+export function Report({ about, reasons, back, onSend, onClose }: { about: string; reasons: string[]; back: string; onSend(note: string): void; onClose(): void }) {
+  const [reason, setReason] = useState(reasons[0]!), [text, setText] = useState(""), [sent, setSent] = useState(false);
+  if (sent) return <><p role="status">Noted. The report is kept with your progress. Settings has a list to hand to your assistant.</p><button className="btn" onClick={onClose}>{back}</button></>;
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); onSend(`About ${about}. ${reason}. ${text.trim()}`.trim().slice(0, 300)); setSent(true); }}>
+      <fieldset className="radios"><legend>What is the problem with {about}?</legend>
+        {reasons.map((r) => <label key={r}><input type="radio" name="reason" checked={reason === r} onChange={() => setReason(r)} />{r}</label>)}
       </fieldset>
       <label className="field">Details, if you like<textarea rows={3} maxLength={220} value={text} onChange={(e) => setText(e.target.value)} /></label>
       <button className="btn">Save report</button>

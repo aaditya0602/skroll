@@ -3,7 +3,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameS
 import { dirname, join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { CourseBundle, SCHEMA_VERSION, THEMES, type Reel, type ReelDraft, type Theme, type Timeline } from "../schema/index.ts";
+import { CourseBundle, SCHEMA_VERSION, THEMES, type CourseBundle as Bundle, type Question, type Reel, type ReelDraft, type Theme, type Timeline } from "../schema/index.ts";
 import { SkrollError, type BuildResult } from "./api.ts";
 import { citations } from "./evidence.ts";
 import { sha } from "./ingest.ts";
@@ -47,11 +47,26 @@ export async function build(db: Db, dir: string, courseId: string, o: { voice: V
   const version = Math.max(Number(getMeta(db, "version") ?? 0), ...readdirSync(builds).map((n) => Number(n) || 0)) + 1;
   const temp = join(builds, `.tmp-${version}-${process.pid}`);
   const warnings: string[] = [];
+  const outdated = lessons.filter((l) => l.outdated);
+  if (outdated.length) warnings.push(`Still being rewritten, so this build has the previous version: ${outdated.map((l) => l.concept.title).join(", ")}.`);
+  let before: Bundle | undefined;
+  try { before = readBundle(buildDir(db, dir)); } catch { /* the first build, or its folder was deleted */ }
+  /** Compared without chunk ids: a quote whose page moved is still the same lesson. */
+  const same = (a: object, b: object) => Object.keys(b).every((k) => plain(a[k as never]) === plain(b[k as never]));
+  const plain = (v: unknown) => JSON.stringify(v, (key, x) => (key === "chunkId" ? undefined : x));
+  const since = (draft: ReelDraft) => {
+    const old = before?.reels.find((r) => r.id === draft.id);
+    return old && same(old, draft) ? (old.since ?? 1) : version;
+  };
+  const questionSince = (q: Question) => {
+    const old = before?.questions.find((x) => x.id === q.id);
+    return old && same(old, q) ? (before!.questionsSince?.[q.id] ?? 1) : version;
+  };
   try {
     mkdirSync(join(temp, "audio"), { recursive: true });
     const pickTheme = themePicker();
     let voice = o.voice;
-    let spokenFor = 0;
+    let spokenFor = 0, failed = 0;
 
     const compile = async (draft: ReelDraft, questionIds: string[], avoid?: Theme): Promise<Reel> => {
       const theme = pickTheme(draft.format, avoid);
@@ -68,13 +83,13 @@ export async function build(db: Db, dir: string, courseId: string, o: { voice: V
           spoken = undefined;
           warnings.push(`No voice for "${draft.title}", captions only: ${e instanceof Error ? e.message : String(e)}`);
           // Two failures and no success so far means the voice itself is broken, not one reel.
-          if (warnings.length >= 2 && !readdirSync(join(temp, "audio")).length) {
+          if (++failed >= 2 && !readdirSync(join(temp, "audio")).length) {
             warnings.push("The voice does not work, so the remaining reels are captions only too.");
             voice = null;
           }
         }
       }
-      return { ...draft, theme, questionIds, mathml, ...(spoken ?? { timeline: o.estimate(draft) }) };
+      return { ...draft, theme, questionIds, mathml, since: since(draft), ...(spoken ?? { timeline: o.estimate(draft) }) };
     };
 
     const core: Reel[] = [];
@@ -88,7 +103,7 @@ export async function build(db: Db, dir: string, courseId: string, o: { voice: V
     // A prerequisite that is not in this build yet would be a dead link for the learner.
     const concepts = lessons.map((l) => ({ ...l.concept, prerequisites: l.concept.prerequisites.filter((p) => included.has(p)) }));
     const taught = plan.objectives.filter((ob) => concepts.some((c) => c.objectiveIds.includes(ob.id)));
-    const cited = new Set(citations([plan.objectives, concepts, reels, questions]).map((c) => c.chunkId));
+    const cited = new Set(citations([plan.objectives, plan.dates, concepts, reels, questions]).map((c) => c.chunkId));
     const checked = CourseBundle.safeParse({
       schemaVersion: SCHEMA_VERSION,
       courseId,
@@ -101,6 +116,8 @@ export async function build(db: Db, dir: string, courseId: string, o: { voice: V
       reels,
       questions,
       sources: [...cited].flatMap((id) => getChunk(db, id) ?? []).map(({ chunkId, docTitle, locator }) => ({ chunkId, docTitle, locator })),
+      dates: plan.dates,
+      questionsSince: Object.fromEntries(questions.map((q) => [q.id, questionSince(q)] as const).filter(([, v]) => v > 1)),
       coverage: {
         objectives: plan.objectives.length,
         supported: plan.objectives.filter((ob) => ob.status === "supported").length,

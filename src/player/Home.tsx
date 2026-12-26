@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { learning } from "../learning/index.ts";
 import type { ConceptProgress, ConceptState, SessionMode } from "../learning/api.ts";
-import { itemLook, minutes, useApp } from "./app-state.ts";
+import { changedReels, itemLook, minutes, useApp } from "./app-state.ts";
+import { ExamSection } from "./ExamSection.tsx";
 import { Icon } from "./icons.tsx";
 import { type Look, lookVars } from "./look.ts";
 import { ReelStage } from "./ReelStage.tsx";
@@ -19,6 +20,7 @@ export function Home() {
   const weak = list.some((p) => p.state === "shaky") || due.length > 0;
   const [unit, setUnit] = useState("");
   const missing = bundle.objectives.filter((o) => o.status === "missing");
+  const changed = useMemo(() => changedReels(bundle, app.events), [bundle, app.events]);
   const look = itemLook(bundle, plan, 0);
   const reel = next.kind === "reel" ? bundle.reels.find((r) => r.id === next.reelId) : undefined;
   const question = next.kind === "question" ? bundle.questions.find((q) => q.id === next.questionId) : undefined;
@@ -38,6 +40,14 @@ export function Home() {
           : <button className="btn" onClick={begin({ kind: "continue" })}><Icon name="play" size={20} fill />Continue<small>{stop.kind === "stop" && `about ${stop.minutes} min`}</small></button>}
       </section>
 
+      {changed.length > 0 && (
+        <section aria-labelledby="h-changed">
+          <h2 id="h-changed">New since you started</h2>
+          <ul className="plain">{changed.slice(0, 4).map(({ reel: r, isNew }) => <li key={r.id}><button className="lesson" onClick={() => app.openReel(r.id)}><Icon name="play" size={20} fill /><span>{r.title}<small>{isNew ? "New lesson" : "Rewritten"}, {minutes(r.timeline.totalMs)}</small></span></button></li>)}</ul>
+          {changed.length > 4 && <p className="hint">And {changed.length - 4} more, all on the map.</p>}
+        </section>
+      )}
+
       <section aria-labelledby="h-session">
         <h2 id="h-session">Choose a session</h2>
         <div className="choices">
@@ -51,6 +61,8 @@ export function Home() {
           <button className="btn quiet" disabled={!unit}>Start unit</button>
         </form>
       </section>
+
+      <ExamSection />
 
       <ProgressStrip list={list} />
 

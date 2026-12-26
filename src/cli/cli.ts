@@ -2,13 +2,14 @@ import { randomBytes } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import type { Server } from "node:http";
 import { networkInterfaces } from "node:os";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { text as readAll } from "node:stream/consumers";
 import { parseArgs } from "node:util";
 import { type CoursePlan, type CourseStatus, type DocReport, type Engine, SkrollError } from "../engine/api.ts";
 import { STAGES, type Stage } from "../schema/index.ts";
 import { doctor } from "./doctor.ts";
 import { serve } from "./serve.ts";
+import { renderVideo } from "../video/render.ts";
 import { describeError } from "./workspace.ts";
 
 export interface Deps {
@@ -22,6 +23,7 @@ export interface Deps {
 
 const USAGE = `skroll <command>
   create <folder> --title <t> [--exclude <text>]...
+  update <course> [--dry-run] [--exclude <text>]...
   list
   status <course>
   plan <course>
@@ -30,8 +32,10 @@ const USAGE = `skroll <command>
   next <course> [--max n] [--unit id] [--stage ${STAGES.join("|")}] [--out file]
   submit <course> <taskId> <file.json|->
   reopen <course> <taskId> <feedback>
+  fix <course> <reelId|questionId> <what is wrong>
   build <course> [--no-voice]
   export <course> [--out file.html]
+  video <course> <reelId> [--out file.mp4]
   open <course> [--lan] [--port n]
   doctor
 Add --json for machine-readable output.`;
@@ -71,6 +75,7 @@ function planText(p: CoursePlan): string {
   }
   const missing = p.objectives.filter((o) => o.status === "missing");
   if (missing.length) lines.push("", "Missing objectives (no teaching material found):", ...missing.map((o) => `  ${o.id}: ${o.text}`));
+  if (p.dates.length) lines.push("", "Dates found in the files:", ...p.dates.map((d) => `  ${d.date}  ${d.label} (${d.kind})`));
   const review = p.tasks.filter((t) => t.status === "needs_review");
   if (review.length) lines.push("", "Needs review:", ...review.map((t) => `  ${t.taskId}: ${t.errors.join("; ")}`));
   return lines.join("\n");
@@ -99,6 +104,7 @@ export async function run(argv: string[], deps: Deps): Promise<number> {
         out: { type: "string" },
         port: { type: "string" },
         "no-voice": { type: "boolean" },
+        "dry-run": { type: "boolean" },
         lan: { type: "boolean" },
         json: { type: "boolean" },
         help: { type: "boolean", short: "h" },
@@ -133,6 +139,27 @@ export async function run(argv: string[], deps: Deps): Promise<number> {
         if (!o.title) throw usage("create needs --title.");
         const r = await (await open()).createCourse({ folder: resolve(folder), title: o.title, exclude: o.exclude });
         print(r, [`Created ${r.courseId}`, ...docLines(r.docs)].join("\n"));
+        return 0;
+      }
+      case "update": {
+        const [course] = need(1);
+        const dryRun = !!o["dry-run"];
+        const r = await (await open()).updateCourse(course, { exclude: o.exclude, dryRun });
+        const list = (label: string, items: string[]) => (items.length ? [`${label}:`, ...items.map((i) => `  ${i}`)] : []);
+        print(r, [
+          ...(dryRun ? ["Nothing was changed. An update would find:"] : []),
+          ...list("Added", r.added), ...list("Changed", r.changed), ...list("Removed", r.removed),
+          ...(r.added.length + r.changed.length + r.removed.length ? [] : ["The files are the same as before."]),
+          ...list("Left out", r.exclude),
+          ...list("Lessons sent back, because their source changed", r.reopened),
+          ...(r.planning ? [dryRun ? "There are new pages to plan." : "New pages: a planner task is ready."] : []),
+        ].join("\n"));
+        return 0;
+      }
+      case "fix": {
+        const [course, id, note] = need(3);
+        const task = (await open()).fix(course, id, note);
+        print({ reopened: task }, `Reopened ${task}. The current version stays in the course until a new one passes its check.`);
         return 0;
       }
       case "list": {
@@ -217,6 +244,23 @@ export async function run(argv: string[], deps: Deps): Promise<number> {
         const [course] = need(1);
         const file = await (await open()).exportHtml(course, o.out && resolve(o.out));
         print({ file }, `Exported ${file}`);
+        return 0;
+      }
+      case "video": {
+        const [course, id] = need(2);
+        const eng = await open();
+        const reels = eng.bundle(course).reels, reel = reels.find((r) => r.id === id);
+        if (!reel) throw new SkrollError("unknown_lesson", `There is no lesson "${id}" in the latest build.`, `Lessons: ${reels.map((r) => r.id).join(", ")}`);
+        const root = eng.buildDir(course), file = resolve(o.out ?? `${id}.mp4`);
+        const server = await serve({ root });
+        let tenth = 0;
+        try {
+          await renderVideo({
+            url: `http://127.0.0.1:${(server.address() as { port: number }).port}/`, reelId: id, ms: reel.timeline.totalMs, audio: reel.audio && join(root, reel.audio), out: file,
+            onProgress: (share) => { if (share * 10 >= tenth + 1) err(`Video ${(tenth = Math.floor(share * 10)) * 10}%`); },
+          });
+        } finally { server.close(); }
+        print({ file }, `Saved ${file}`);
         return 0;
       }
       case "open": {

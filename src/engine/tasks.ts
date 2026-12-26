@@ -1,10 +1,10 @@
 /** The task queue. States and order are described in docs/ARCHITECTURE.md. */
 import { STAGES, type Concept, type Question, type ReelDraft, type Stage } from "../schema/index.ts";
 import { SkrollError, type CoursePlan, type CourseStatus, type Setback, type SubmitResult, type TaskPacket, type TaskStatus } from "./api.ts";
-import { citations, citedEvidence, documentListing, lessonEvidence, outlineEvidence, unitEvidence } from "./evidence.ts";
+import { citations, citedEvidence, documentListing, lessonEvidence, newEvidence, outlineEvidence, unitEvidence } from "./evidence.ts";
 import { topoSort } from "./graph.ts";
 import { instructions } from "./prompts.ts";
-import { getChunk, tx, type Db } from "./store.ts";
+import { allChunks, getChunk, getMeta, setMeta, tx, type Db } from "./store.ts";
 import { checkAssess, checkConcepts, checkLesson, checkOutline, checkVerify, mainKind, parseResult, quoteFound, verifyTargets, type Context, type Result } from "./validate.ts";
 
 export const LEASE_MS = 15 * 60_000;
@@ -28,11 +28,13 @@ interface Task {
   errors: string;
   /** Last submission that was not accepted, for the next attempt to start from. */
   draft: string | null;
-  /** The accepted result. */
+  /** The accepted result. An open outline or concepts task that still has one is being extended: that plan stays in force meanwhile. */
   result: string | null;
 }
 
 const loadTasks = (db: Db) => db.prepare("SELECT * FROM tasks ORDER BY unit_ord, concept_ord, CASE stage WHEN 'outline' THEN 0 WHEN 'concepts' THEN 1 WHEN 'lesson' THEN 2 WHEN 'assess' THEN 3 ELSE 4 END").all() as unknown as Task[];
+
+const oldTasks = (db: Db) => db.prepare("SELECT * FROM old_tasks").all() as unknown as Task[];
 
 function update(db: Db, id: string, fields: Partial<Omit<Task, "id">>) {
   const names = Object.keys(fields);
@@ -53,12 +55,17 @@ const accepted = <S extends Stage>(tasks: Task[], stage: S, subject: string | nu
   return t ? (JSON.parse(t.result!) as Result<S>) : undefined;
 };
 
-/** Everything accepted so far, read from the task results. */
+const planned = <S extends "outline" | "concepts">(tasks: Task[], stage: S, subject: string | null = null): Result<S> | undefined => {
+  const t = tasks.find((x) => x.stage === stage && x.result && x.unit_id === subject);
+  return t && (JSON.parse(t.result!) as Result<S>);
+};
+
+/** Everything planned so far, read from the task results. */
 export function loadPlan(db: Db, tasks = loadTasks(db)) {
-  const outline = accepted(tasks, "outline");
+  const outline = planned(tasks, "outline");
   const units = [...(outline?.units ?? [])].sort((a, b) => a.order - b.order);
-  const concepts = topoSort(units.flatMap((u) => accepted(tasks, "concepts", u.id)?.concepts ?? []), units);
-  return { units, objectives: outline?.objectives ?? [], concepts };
+  const concepts = topoSort(units.flatMap((u) => planned(tasks, "concepts", u.id)?.concepts ?? []), units);
+  return { units, objectives: outline?.objectives ?? [], concepts, dates: outline?.dates ?? [] };
 }
 
 export interface Lesson {
@@ -66,14 +73,20 @@ export interface Lesson {
   core: ReelDraft;
   remedial: ReelDraft;
   questions: Question[];
+  /** A new version is being written. This is the last one that passed. */
+  outdated: boolean;
 }
 /** Lessons that passed the checker, in plan order. */
 export function verifiedLessons(db: Db, concepts: Concept[]): Lesson[] {
-  const tasks = loadTasks(db);
+  const now = loadTasks(db), before = oldTasks(db);
   return concepts.flatMap((concept) => {
-    const lesson = accepted(tasks, "lesson", concept.id);
-    const assess = accepted(tasks, "assess", concept.id);
-    return lesson && assess && accepted(tasks, "verify", concept.id) ? [{ concept, core: lesson.reel, remedial: assess.remedial, questions: assess.questions }] : [];
+    const from = (tasks: Task[], outdated: boolean): Lesson[] => {
+      const lesson = accepted(tasks, "lesson", concept.id);
+      const assess = accepted(tasks, "assess", concept.id);
+      return lesson && assess && accepted(tasks, "verify", concept.id) ? [{ concept, core: lesson.reel, remedial: assess.remedial, questions: assess.questions, outdated }] : [];
+    };
+    const current = from(now, false);
+    return current.length ? current : from(before, true);
   });
 }
 
@@ -83,8 +96,8 @@ export function verifiedLessons(db: Db, concepts: Concept[]): Lesson[] {
 function unitSettled(tasks: Task[], unitId: string): boolean {
   const own = tasks.filter((t) => t.unit_id === unitId);
   const plan = own.find((t) => t.stage === "concepts");
-  if (plan?.state === "needs_review") return true;
-  return plan?.state === "accepted" && own.filter((t) => t.stage === "verify").every((v) => v.state === "accepted" || own.some((t) => t.concept_id === v.concept_id && t.state === "needs_review"));
+  if (!plan?.result) return plan?.state === "needs_review";
+  return own.filter((t) => t.stage === "verify").every((v) => v.state === "accepted" || own.some((t) => t.concept_id === v.concept_id && t.state === "needs_review"));
 }
 
 function dependenciesMet(t: Task, tasks: Task[]): boolean {
@@ -143,13 +156,22 @@ function packet(db: Db, t: Task, tasks: Task[]): TaskPacket {
   const lesson = concept && accepted(tasks, "lesson", concept.id);
   const assess = concept && accepted(tasks, "assess", concept.id);
 
+  const extending = t.result !== null;
+
   const work = (): Pick<TaskPacket, "evidence"> & { input: object } => {
+    if (t.stage === "outline" && extending) {
+      const fresh = freshChunks(db);
+      return {
+        input: { newDocuments: documentListing(db, new Set(fresh.flatMap((id) => getChunk(db, id)?.docId ?? []))), units, objectives: objectives.map(({ id, unitId, text, status }) => ({ id, unitId, text, status })) },
+        evidence: newEvidence(db, fresh),
+      };
+    }
     if (t.stage === "outline") return { input: { documents: documentListing(db) }, evidence: outlineEvidence(db) };
     if (t.stage === "concepts") {
-      const own = objectives.filter((o) => o.unitId === t.unit_id && o.status !== "missing");
+      const own = objectives.filter((o) => o.unitId === t.unit_id && o.status !== "missing" && !(extending && covered(o.id, concepts)));
       const evidence = unitEvidence(db, own);
       const docs = new Set(evidence.map((h) => getChunk(db, h.chunkId)!.docId));
-      const earlier = concepts.filter((c) => units.find((u) => u.id === c.unitId)!.order < unit!.order).map(brief);
+      const earlier = concepts.filter((c) => units.find((u) => u.id === c.unitId)!.order <= unit!.order).map(brief);
       return { input: { unit, objectives: own, earlierConcepts: earlier, documents: documentListing(db, docs) }, evidence };
     }
     if (t.stage === "lesson") return { input: { ...about }, evidence: lessonEvidence(db, concept!) };
@@ -166,7 +188,7 @@ function packet(db: Db, t: Task, tasks: Task[]): TaskPacket {
     taskId: t.id,
     stage: t.stage,
     attempt: t.failures + 1,
-    instructions: instructions(t.stage),
+    instructions: instructions(t.stage, extending),
     input: showDraft ? { ...input, previousDraft: JSON.parse(t.draft!) } : input,
     evidence,
     repair: JSON.parse(t.errors),
@@ -186,7 +208,7 @@ export function submit(db: Db, now: number, taskId: string, raw: unknown): Submi
     const payload = "data" in parsed ? JSON.stringify(parsed.data) : null;
 
     if (t.state === "accepted") {
-      if (payload === t.result) return { status: "accepted", next: refresh(db) };
+      if (payload && (payload === t.result || payload === t.draft)) return { status: "accepted", next: refresh(db) };
       throw new SkrollError("already_accepted", `Task "${taskId}" was already accepted with a different result.`, "Reopen the task first if it should change.");
     }
     if (t.state === "blocked") {
@@ -202,7 +224,9 @@ export function submit(db: Db, now: number, taskId: string, raw: unknown): Submi
       const failed = (parsed as { data: Result<"verify"> }).data.verdicts.filter((v) => !v.ok);
       if (failed.length) return sendBack(db, now, t, tasks, failed, payload!);
     }
-    update(db, t.id, { state: "accepted", result: payload, draft: null, errors: "[]", failures: 0 });
+    const extended = t.result && extend(t, JSON.parse(t.result), (parsed as { data: unknown }).data);
+    update(db, t.id, { state: "accepted", result: extended ? JSON.stringify(extended) : payload, draft: extended ? payload : null, errors: "[]", failures: 0 });
+    if (t.stage === "verify") db.prepare("DELETE FROM old_tasks WHERE concept_id = ?").run(t.concept_id);
     if (t.stage === "outline") planUnits(db);
     if (t.stage === "concepts") planConcepts(db, t);
     return { status: "accepted", next: refresh(db) };
@@ -280,17 +304,85 @@ const reopenTask = (db: Db, t: Task, reasons: string[]) =>
 
 // ---------------------------------------------------------------- planning and reopening
 
+const covered = (objectiveId: string, concepts: Concept[]) => concepts.some((c) => c.objectiveIds.includes(objectiveId));
+
 /** Units without teachable objectives get no task, so a missing objective can never become a concept. */
 function planUnits(db: Db) {
   const { units, objectives } = loadPlan(db);
-  for (const u of units) if (objectives.some((o) => o.unitId === u.id && o.status !== "missing")) addTask(db, "concepts", u.id, null, u.order, -1);
+  const before = planned(oldTasks(db), "outline");
+  for (const u of units) {
+    const own = objectives.filter((o) => o.unitId === u.id);
+    if (!own.some((o) => o.status !== "missing")) continue;
+    const task = () => loadTasks(db).find((t) => t.stage === "concepts" && t.unit_id === u.id);
+    if (!task()) {
+      // After a changed outline, a unit keeps its concepts and lessons if everything they teach is still asked for.
+      const text = (id: string, list = own) => list.find((o) => o.id === id && o.status !== "missing")?.text;
+      const old = planned(oldTasks(db), "concepts", u.id);
+      if (old?.concepts.every((c) => c.objectiveIds.every((id) => text(id) !== undefined && text(id) === text(id, before?.objectives)))) {
+        db.prepare("INSERT INTO tasks SELECT * FROM old_tasks WHERE unit_id = ?").run(u.id);
+        db.prepare("UPDATE tasks SET unit_ord = ? WHERE unit_id = ?").run(u.order, u.id);
+        db.prepare("DELETE FROM old_tasks WHERE unit_id = ?").run(u.id);
+      } else addTask(db, "concepts", u.id, null, u.order, -1);
+    }
+    const t = task()!;
+    const concepts = planned([t], "concepts", u.id)?.concepts;
+    if (!concepts) continue;
+    const more = own.some((o) => o.status === "supported" && !covered(o.id, concepts));
+    if (more && t.state === "accepted") openForMore(db, t);
+    // It was being extended for something the plan no longer asks for.
+    if (!more && t.state !== "accepted") update(db, t.id, { state: "accepted", errors: "[]", draft: null });
+  }
+  db.exec("DELETE FROM old_tasks WHERE stage = 'outline'");
 }
 
 function planConcepts(db: Db, t: Task) {
-  const own = loadPlan(db).concepts.filter((c) => c.unitId === t.unit_id);
-  own.forEach((c, i) => {
-    for (const stage of ["lesson", "assess", "verify"] as const) addTask(db, stage, t.unit_id, c.id, t.unit_ord, i);
+  const { concepts } = loadPlan(db);
+  const before = planned(oldTasks(db), "concepts", t.unit_id)?.concepts;
+  const has = new Set(loadTasks(db).map((x) => x.concept_id));
+  concepts.filter((c) => c.unitId === t.unit_id).forEach((c, i) => {
+    if (has.has(c.id)) return;
+    // A concept the new plan left alone keeps its lesson.
+    if (before?.some((b) => JSON.stringify(b) === JSON.stringify(c))) db.prepare("INSERT INTO tasks SELECT * FROM old_tasks WHERE concept_id = ?").run(c.id);
+    else for (const stage of ["lesson", "assess", "verify"] as const) addTask(db, stage, t.unit_id, c.id, t.unit_ord, i);
   });
+  if (before) db.prepare("DELETE FROM old_tasks WHERE unit_id = ?").run(t.unit_id);
+}
+
+// ---------------------------------------------------------------- extending a plan
+
+const freshChunks = (db: Db): string[] => JSON.parse(getMeta(db, "fresh_chunks") ?? "[]");
+
+const openForMore = (db: Db, t: Task) => update(db, t.id, { state: "blocked", failures: 0, errors: "[]", draft: null });
+
+/** New pages arrived: the planner looks at those and adds to the plan. Before there is a plan, it reads everything anyway. */
+export function planMore(db: Db, chunkIds: string[]): boolean {
+  const outline = loadTasks(db).find((t) => t.stage === "outline");
+  if (!outline?.result || !chunkIds.length) return false;
+  const waiting = outline.state === "accepted" ? [] : freshChunks(db);
+  setMeta(db, "fresh_chunks", JSON.stringify([...new Set([...waiting, ...chunkIds])].filter((id) => getChunk(db, id))));
+  openForMore(db, outline);
+  refresh(db);
+  return true;
+}
+
+/** Adds to an accepted plan. What was there stays word for word, so nothing built on it is lost. */
+function extend(t: Task, before: unknown, added: unknown): unknown {
+  if (t.stage === "concepts") return { concepts: [before, added].flatMap((r) => (r as Result<"concepts">).concepts) };
+  const old = before as Result<"outline">, more = added as Result<"outline">;
+  const dates = old.dates ?? [];
+  return {
+    title: old.title,
+    units: [...old.units, ...more.units.filter((u) => !old.units.some((x) => x.id === u.id))],
+    objectives: [
+      // Material may turn up for an objective that had none.
+      ...old.objectives.map((o) => {
+        const now = o.status !== "supported" && more.objectives.find((x) => x.id === o.id);
+        return now ? { ...o, status: now.status, evidence: now.evidence } : o;
+      }),
+      ...more.objectives.filter((o) => !old.objectives.some((x) => x.id === o.id)),
+    ],
+    dates: [...dates, ...more.dates.filter((d) => !dates.some((x) => x.date === d.date && x.kind === d.kind))],
+  };
 }
 
 export function reopen(db: Db, taskId: string, feedback: string): void {
@@ -299,28 +391,74 @@ export function reopen(db: Db, taskId: string, feedback: string): void {
     const t = tasks.find((x) => x.id === taskId);
     if (!t) throw new SkrollError("unknown_task", `There is no task "${taskId}".`, "The course status lists the tasks.");
     if (t.state !== "accepted" && t.state !== "needs_review") throw new SkrollError("not_reopenable", `Task "${taskId}" is ${t.state}, so there is nothing to reopen.`, "Only accepted tasks and tasks that need review can be reopened.");
-    reopenTask(db, t, feedback.trim() ? [`Reviewer: ${feedback.trim()}`] : []);
-    // A replaced plan throws away what was built on it. Other units stay: validation keeps their prerequisites alive.
+    const note = feedback.trim() ? [`Reviewer: ${feedback.trim()}`] : [];
+    if (t.state === "needs_review" && t.result) {
+      // Only the extension failed. The plan it extends is fine.
+      update(db, t.id, { state: "blocked", failures: 0, errors: JSON.stringify(note) });
+      return void refresh(db);
+    }
+    // Set aside what was built on it: the planner may leave most of it alone, and a lesson stays playable until its new version passes.
+    if (t.stage === "outline" || t.stage === "concepts") {
+      if (t.result) db.prepare("INSERT OR REPLACE INTO old_tasks SELECT * FROM tasks WHERE ? IN ('', unit_id)").run(t.unit_id ?? "");
+    } else if (accepted(tasks, "verify", t.concept_id)) db.prepare("INSERT OR REPLACE INTO old_tasks SELECT * FROM tasks WHERE concept_id = ?").run(t.concept_id);
+    reopenTask(db, t, note);
     if (t.stage === "outline") db.exec("DELETE FROM tasks WHERE stage <> 'outline'");
     if (t.stage === "concepts") db.prepare("DELETE FROM tasks WHERE unit_id = ? AND stage <> 'concepts'").run(t.unit_id);
     for (const x of tasks) {
       if (!t.concept_id || x.concept_id !== t.concept_id) continue;
-      if (x.stage === "verify") update(db, x.id, { state: "blocked", rounds: 0, failures: 0, result: null, ...(x.id === t.id ? {} : { errors: "[]", draft: null }) });
+      if (x.stage === "verify") update(db, x.id, { state: "blocked", rounds: 0, failures: 0, result: null, ...(x.id === t.id ? {} : { errors: JSON.stringify(note.map((n) => `Reported before this version, check it was dealt with. ${n}`)), draft: null }) });
       else if (t.stage === "lesson" && x.stage === "assess") reopenTask(db, x, ["The core reel changed. Check that the questions and the remedial reel still fit the new version."]);
     }
     refresh(db);
   });
 }
 
-/** After a re-ingest, sends back lessons whose quotes no longer exist in the changed files. */
-export function reopenStale(db: Db): void {
-  for (const { id, stage } of loadTasks(db)) {
-    if (stage !== "lesson" && stage !== "assess") continue;
-    const t = loadTasks(db).find((x) => x.id === id)!;
-    if (t.state !== "accepted") continue;
-    const lost = citations(JSON.parse(t.result!)).filter((c) => !quoteFound(c.quote, getChunk(db, c.chunkId)?.text ?? ""));
-    if (lost.length) reopen(db, id, `The course files changed. These quotes are gone: ${lost.map((c) => `"${c.quote}" (${c.chunkId})`).join("; ")}`.slice(0, 2000));
+/** What the learner reported about a reel or a question goes back to whoever wrote it. Returns the task. */
+export function fix(db: Db, id: string, note: string): string {
+  const holds = (t: Task) => {
+    const r = JSON.parse(t.result ?? t.draft ?? "null");
+    return t.stage === "lesson" ? r?.reel?.id === id : t.stage === "assess" && (r?.remedial?.id === id || !!r?.questions?.some?.((q: Question) => q.id === id));
+  };
+  const t = loadTasks(db).find(holds);
+  if (!t) throw new SkrollError("unknown_lesson", `There is no lesson or question "${id}" in this course.`, "Use the id from the report. The course.json of the latest build lists them all.");
+  if (t.state === "leased") throw new SkrollError("busy", `"${id}" is being rewritten right now.`, "Report it again once that version is done, if it is still wrong.");
+  const said = `About "${id}": ${note.trim()}`;
+  if (t.state === "accepted" || t.state === "needs_review") reopen(db, t.id, said);
+  else update(db, t.id, { errors: JSON.stringify([...JSON.parse(t.errors), `Reviewer: ${said}`]) });
+  return t.id;
+}
+
+/** Below this many characters, the same words in another document are likely a coincidence. */
+const DISTINCT_QUOTE = 20;
+
+/** After the files were read again: points quotes at the page they moved to, and sends back lessons whose quotes are gone. Returns those tasks. */
+export function reopenStale(db: Db): string[] {
+  const chunks = allChunks(db);
+  const find = ({ chunkId, quote }: { chunkId: string; quote: string }) => {
+    const docId = chunkId.slice(0, chunkId.lastIndexOf("#"));
+    const hits = chunks.filter((c) => (c.docId === docId || quote.length >= DISTINCT_QUOTE) && quoteFound(quote, c.text));
+    return (hits.find((c) => c.docId === docId) ?? hits[0])?.id;
+  };
+  const reopened: string[] = [];
+  for (const table of ["old_tasks", "tasks"]) {
+    for (const { id } of db.prepare(`SELECT id FROM ${table} WHERE result IS NOT NULL AND stage <> 'verify' ORDER BY rowid`).all() as { id: string }[]) {
+      const t = db.prepare(`SELECT * FROM ${table} WHERE id = ?`).get(id) as unknown as Task;
+      if (!t.result) continue; // reopened a moment ago, together with its lesson
+      const result = JSON.parse(t.result);
+      const lost = citations(result).filter((c) => !quoteFound(c.quote, getChunk(db, c.chunkId)?.text ?? ""));
+      if (!lost.length) continue;
+      const gone = lost.filter((c) => {
+        const to = find(c);
+        if (to) c.chunkId = to; // changes `result`
+        return !to;
+      });
+      db.prepare(`UPDATE ${table} SET result = ? WHERE id = ?`).run(JSON.stringify(result), id);
+      if (!gone.length || table === "old_tasks" || t.state !== "accepted" || (t.stage !== "lesson" && t.stage !== "assess")) continue;
+      reopen(db, id, `The course files changed. These quotes are gone: ${gone.map((c) => `"${c.quote}" (${c.chunkId})`).join("; ")}`.slice(0, 2000));
+      reopened.push(id);
+    }
   }
+  return reopened;
 }
 
 // ---------------------------------------------------------------- reporting

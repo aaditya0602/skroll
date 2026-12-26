@@ -8,7 +8,7 @@ import type { Source } from "./source.ts";
 import type { Storage } from "./storage.ts";
 
 export interface Settings { captionScale: number; muted: boolean; fast: boolean; reduced: boolean | null }
-export type Note = Partial<Pick<StudyEvent, "conceptId" | "reelId" | "questionId" | "correct" | "choiceId" | "confidence" | "note">>;
+export type Note = Partial<Pick<StudyEvent, "conceptId" | "reelId" | "questionId" | "correct" | "choiceId" | "confidence" | "note" | "exam">>;
 
 export interface AppState {
   source: Source;
@@ -44,6 +44,19 @@ export function savedReels(events: StudyEvent[]): string[] {
   return [...on].reverse();
 }
 
+export const noteOn = (events: StudyEvent[], reelId: string) => events.findLast((e) => e.kind === "note" && e.reelId === reelId)?.note ?? "";
+
+/** Reports about something that has not been rewritten since. */
+export const openReports = (b: CourseBundle, events: StudyEvent[]) =>
+  events.filter((e) => e.kind === "report" && e.bundleVersion >= ((e.questionId ? b.questionsSince?.[e.questionId] : b.reels.find((r) => r.id === e.reelId)?.since) ?? 1));
+
+/** Lessons that are new or were rewritten since the learner began, until they watch them. */
+export function changedReels(b: CourseBundle, events: StudyEvent[]) {
+  const began = Math.min(...events.map((e) => e.bundleVersion));
+  return b.reels.filter((r) => r.role === "core" && (r.since ?? 1) > began && !events.some((e) => e.kind === "reel-open" && e.reelId === r.id && e.bundleVersion >= r.since!))
+    .map((reel) => ({ reel, isNew: !events.some((e) => e.conceptId === reel.conceptId) }));
+}
+
 export const reelLook = (b: CourseBundle, reelId: string): Look => {
   const i = b.reels.findIndex((r) => r.id === reelId);
   return lookFor(b.reels[i]?.theme ?? "notebook", Math.floor(i / 3));
@@ -63,4 +76,5 @@ export function sourceLine(b: CourseBundle, e: EvidenceRef) {
   const s = b.sources.find((x) => x.chunkId === e.chunkId);
   return s ? `${s.docTitle}, ${s.locator}` : "Course material";
 }
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 export const minutes = (ms: number) => { const s = Math.round(ms / 1000); return s < 60 ? `${s} seconds` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ""}`; };

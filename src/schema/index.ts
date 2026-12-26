@@ -301,7 +301,10 @@ export const Concept = z.strictObject({
 
 // ---------------------------------------------------------------- task payloads (what the host model submits)
 
-export const OutlineResult = z.strictObject({ title: text(100), units: z.array(Unit).min(1).max(20), objectives: z.array(Objective).min(1).max(120) });
+/** An exam or a deadline the course files state. The learner confirms it before anything is planned around it. */
+export const CourseDate = z.strictObject({ label: text(60), date: z.iso.date(), kind: z.enum(["exam", "assignment"]), evidence: z.array(EvidenceRef).min(1).max(2) });
+/** Units and objectives may only be empty when a plan is being extended and the new files teach nothing new. */
+export const OutlineResult = z.strictObject({ title: text(100), units: z.array(Unit).max(20), objectives: z.array(Objective).max(120), dates: z.array(CourseDate).max(20).default([]) });
 export const ConceptsResult = z.strictObject({ concepts: z.array(Concept).min(1).max(14) });
 export const LessonResult = z.strictObject({ reel: ReelDraft });
 /** remedial: a second explanation using a different scene mix, shown after a miss. */
@@ -329,6 +332,8 @@ export const Reel = ReelDraft.extend({
   questionIds: z.array(id),
   /** MathML per equation beat: mathml[sceneIndex][beatIndex]. Produced by KaTeX at build, trusted. */
   mathml: z.record(z.string(), z.array(z.string())).default({}),
+  /** The course version in which this lesson last changed. */
+  since: z.int().min(1).optional(),
 });
 export const SourceEntry = z.strictObject({ chunkId: z.string(), docTitle: z.string(), locator: z.string() });
 export const CourseBundle = z.strictObject({
@@ -346,10 +351,16 @@ export const CourseBundle = z.strictObject({
   questions: z.array(Question),
   /** Only chunks actually cited. Never the full source text. */
   sources: z.array(SourceEntry),
+  dates: z.array(CourseDate).optional(),
+  /** The course version in which a question last changed, for those that did. */
+  questionsSince: z.record(z.string(), z.int().min(1)).optional(),
   coverage: z.strictObject({ objectives: z.int(), supported: z.int(), taught: z.int(), practiced: z.int(), missing: z.array(id) }),
 });
 
 // ---------------------------------------------------------------- learner events
+
+/** What the learner said about their exam. */
+export const Exam = z.strictObject({ date: z.iso.date(), unitIds: z.array(id).min(1).max(20), minutes: z.int().min(5).max(240) });
 
 export const StudyEvent = z.strictObject({
   eventId: z.string().min(8).max(64),
@@ -357,7 +368,7 @@ export const StudyEvent = z.strictObject({
   bundleVersion: z.int(),
   at: z.iso.datetime(),
   deviceId: z.string().max(64),
-  kind: z.enum(["reel-open", "reel-finish", "reel-skip", "answer", "bookmark", "unbookmark", "report", "sim-used"]),
+  kind: z.enum(["reel-open", "reel-finish", "reel-skip", "answer", "bookmark", "unbookmark", "report", "sim-used", "note", "exam"]),
   conceptId: id.optional(),
   reelId: id.optional(),
   questionId: id.optional(),
@@ -366,6 +377,8 @@ export const StudyEvent = z.strictObject({
   choiceId: id.optional(),
   confidence: z.enum(["guess", "unsure", "sure"]).optional(),
   note: z.string().max(300).optional(),
+  /** exam only: the latest one counts, and one without this field clears it. */
+  exam: Exam.optional(),
 });
 
 export type EvidenceRef = z.infer<typeof EvidenceRef>;
@@ -382,5 +395,7 @@ export type Unit = z.infer<typeof Unit>;
 export type Objective = z.infer<typeof Objective>;
 export type Concept = z.infer<typeof Concept>;
 export type CourseBundle = z.infer<typeof CourseBundle>;
+export type CourseDate = z.infer<typeof CourseDate>;
+export type Exam = z.infer<typeof Exam>;
 export type StudyEvent = z.infer<typeof StudyEvent>;
 export type Stage = (typeof STAGES)[number];

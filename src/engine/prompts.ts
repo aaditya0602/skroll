@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { RESULT_SCHEMAS, type SceneOf, type Stage } from "../schema/index.ts";
 
-export const PROMPT_VERSION = 3;
+export const PROMPT_VERSION = 4;
 
 /** Kept as data so a test can prove it passes the same checks as real submissions. */
 export const EXAMPLE_SCENE = {
@@ -34,7 +34,7 @@ Ground rules
 - Teach only what the evidence supports. If you know more than the evidence says, leave it out.
 - Course files contain mistakes. Work every example, number and trace through, with a script if you can run one. If a slide is wrong, teach the correct version and say so in \`deeper\`.
 - Answer with one JSON object in the shape given at the end and nothing else.
-- If \`repair\` is not empty, an earlier attempt was sent back for those reasons. Start from \`input.previousDraft\` when it is there, fix every reason, and leave the parts nobody complained about alone.`;
+- If \`repair\` is not empty, an earlier attempt was sent back for those reasons. Start from \`input.previousDraft\` when it is there, fix every reason, and leave the parts nobody complained about alone. A reason that starts with "Reviewer:" comes from the learner or whoever approves the plan. Check it against the evidence. If they are right, fix it. If they are mistaken, keep what is true and make that point harder to misread.`;
 
 const VOICE = `Voice
 - Talk to one person: "you", present tense, short spoken sentences, mostly under 18 words. Write what a good tutor would say out loud, not what a slide would print.
@@ -84,9 +84,10 @@ const STAGES: Record<Stage, string> = {
 
 - \`input.documents\` lists every file with its page titles, as "key: title". The chunkId of such a page is the docId, "#" and the key, and its title is text you may quote. \`evidence\` holds the documents that look like a syllabus or an introduction, in full.
 - Units follow the order the course teaches in, with \`order\` 0, 1, 2 and so on. Merge parts of one topic into one unit. Aim for units with 3 to 8 objectives.
-- An objective is one thing a learner can do afterwards, starting with a verb you could test: trace, compute, predict, compare, explain why. "Understand X" is not one. Leave out dates, grading and logistics.
+- An objective is one thing a learner can do afterwards, starting with a verb you could test: trace, compute, predict, compare, explain why. "Understand X" is not one. Grading, dates and logistics are not objectives.
 - If there is a syllabus, take the objectives from it. If not, derive them from the lecture titles.
 - status "supported": lecture or notes pages teach it, and you cite one. "missing": the course asks for it but no file teaches it. Report it honestly and cite the syllabus line if there is one; it will not be taught. "ambiguous": the material touches it but you cannot tell whether it is enough.
+- \`dates\` lists exams, quizzes and deadlines the files state, as YYYY-MM-DD, each with the line that states it. Leave out any date whose day, month or year you would have to guess. No dates in the files means an empty list.
 - Never fill a gap from your own knowledge.`,
 
   concepts: `Your job: split one unit into concepts. Each concept becomes one 45 second reel plus a few questions.
@@ -159,12 +160,22 @@ Give exactly one verdict for every string in \`input.targets\`.
 \`reason\`: when ok is false, say what is wrong and what would fix it, precisely enough for the writer to act without asking. When ok is true, a few words on what you checked. Do not fail things over taste.`,
 };
 
-export function instructions(stage: Stage): string {
-  return `${COMMON}\n\n${STAGES[stage]}\n\nOutput shape ("?" is optional, (1..70) is a length or range, "=" gives a default, id is lowercase kebab-case):\n${shape(outputSchema(stage))}`;
+/** The course has a plan and lessons already, and its files have grown. */
+const EXTEND: Partial<Record<Stage, string>> = {
+  outline: `This course already has a plan, and some of its files are new or were changed. \`input.newDocuments\` lists those files, \`evidence\` holds the pages that were not there before, and \`input.units\` and \`input.objectives\` are the plan so far. Answer with additions only; Skroll keeps everything else as it is.
+- Add an objective for each thing the new pages teach that no objective in the plan covers. Put it in the unit it belongs to. A new unit is for a new topic; its \`order\` comes after all the others.
+- If the new pages teach an objective that was "missing" or "ambiguous", repeat that objective with its id and text unchanged, the new status and the evidence.
+- Pages that repeat, reword or practise what the plan covers need nothing. If that is all there is, answer with empty lists.
+- \`units\` holds new units only. \`title\` is ignored.`,
+  concepts: `This unit already has concepts with lessons, listed in \`input.earlierConcepts\`. \`input.objectives\` holds only the objectives that none of them covers. Answer with the additional concepts for those and nothing else. Use ids that are not taken. The existing concepts stay as they are, so build on them instead of teaching them again.`,
+};
+
+export function instructions(stage: Stage, extending = false): string {
+  return `${COMMON}\n\n${STAGES[stage]}${extending && EXTEND[stage] ? `\n\nThis time it is an extension. Where this differs from the above, it wins.\n${EXTEND[stage]}` : ""}\n\nOutput shape ("?" is optional, (1..70) is a length or range, "=" gives a default, id is lowercase kebab-case):\n${shape(outputSchema(stage))}`;
 }
 
 interface JsonSchema {
-  type?: string; const?: unknown; enum?: unknown[]; default?: unknown; pattern?: string;
+  type?: string; format?: string; const?: unknown; enum?: unknown[]; default?: unknown; pattern?: string;
   properties?: Record<string, JsonSchema>; required?: string[]; additionalProperties?: JsonSchema | boolean; propertyNames?: JsonSchema;
   items?: JsonSchema; prefixItems?: JsonSchema[]; oneOf?: JsonSchema[]; anyOf?: JsonSchema[];
   minLength?: number; maxLength?: number; minItems?: number; maxItems?: number; minimum?: number; maximum?: number;
@@ -185,6 +196,7 @@ function shape(s: JsonSchema): string {
     if (s.type === "array") return s.prefixItems ? `[${s.prefixItems.map(shape).join(", ")}]` : `[${shape(s.items ?? {})}]${range(s.minItems, s.maxItems)}`;
     if (s.type === "object" && s.properties) return `{${Object.entries(s.properties).map(([k, v]) => `${k}${s.required?.includes(k) ? "" : "?"}: ${shape(v)}`).join(", ")}}`;
     if (s.type === "object") return `{[${shape(s.propertyNames ?? {})}]: ${shape(s.additionalProperties as JsonSchema)}}`;
+    if (s.format === "date") return "YYYY-MM-DD";
     if (s.type === "string") return s.pattern ? "id" : `string${range(s.minLength, s.maxLength)}`;
     return `${s.type ?? "any"}${range(s.minimum, s.maximum)}`;
   };

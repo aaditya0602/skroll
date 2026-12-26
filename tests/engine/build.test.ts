@@ -25,7 +25,7 @@ describe("build", () => {
       });
     }
     expect(bundle.reels.some((r) => Object.keys(r.mathml).length)).toBe(true);
-    const cited = new Set([...JSON.stringify([bundle.objectives, bundle.concepts, bundle.reels, bundle.questions]).matchAll(/"chunkId":"([^"]+)"/g)].map((m) => m[1]));
+    const cited = new Set([...JSON.stringify([bundle.objectives, bundle.dates, bundle.concepts, bundle.reels, bundle.questions]).matchAll(/"chunkId":"([^"]+)"/g)].map((m) => m[1]));
     expect(new Set(bundle.sources.map((s) => s.chunkId))).toEqual(cited);
     expect(minutes).toBeGreaterThan(0);
   });
@@ -37,8 +37,8 @@ describe("build", () => {
     await expect(engine.exportHtml(courseId)).rejects.toMatchObject({ code: "not_built" });
     drive(engine, courseId, (p) => p.taskId === "lesson:hash-collisions");
     engine.submit(courseId, "concepts:u-search", answerFor(engine, courseId, "concepts:u-search"));
+    drive(engine, courseId, (p) => p.taskId === "verify:linear-vs-binary"); // and that check never comes back
     drive(engine, courseId, (p) => p.taskId === "lesson:hash-collisions");
-    engine.reopen(courseId, "lesson:linear-vs-binary", "x");
     await engine.build(courseId);
     const { concepts, reels, coverage } = engine.bundle(courseId);
     expect(concepts.map((c) => [c.id, c.prerequisites])).toEqual([["sorted-invariant", []]]);

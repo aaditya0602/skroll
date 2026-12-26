@@ -22,7 +22,7 @@ export function Sheet({ title, onClose, children, style, theme, tall }: { title:
       onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === ref.current) onClose(); }} onKeyDown={(e) => e.stopPropagation()}>
       <div className="sheet-in">
         <header><h2>{title}</h2><button className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="close" /></button></header>
-        <div className="sheet-body">{children}</div>
+        <div className="sheet-body" tabIndex={0} role="group" aria-label={`${title}, content`}>{children}</div>
       </div>
     </dialog>
   );

@@ -20,7 +20,8 @@ validation, building and playback. It never calls a model API.
 
 | Folder | Owns | May import |
 |---|---|---|
-| `src/cli`, `src/mcp` | Entry points. No logic. | `engine`, `schema` |
+| `src/cli`, `src/mcp` | Entry points. No logic. | `engine`, `video`, `schema` |
+| `src/video` | One lesson to an MP4: draws frames in a browser, encodes with ffmpeg. Only the CLI uses it | `engine` (errors only) |
 | `src/engine` | Ingest, store, task queue, validation, graph, build, export | `voice`, `schema` |
 | `src/voice` | Text to MP3 and beat timing | `schema` |
 | `src/player` | React player, themes, scene renderers, storage adapters | `learning`, `schema` (types only) |
@@ -55,6 +56,29 @@ validation, building and playback. It never calls a model API.
 - A failed `verify` answers `sent_back` and returns the lesson or the assessment with the reasons attached.
 - Every rejection and failed check stays in the `log` table (`skroll history`), so prompts can be tuned.
 - Units are released in order, so the first unit is playable before the rest exist.
+
+## Changing a finished course
+
+- `updateCourse` reads the folder again with the exclusions stored at `create`. A course from before they
+  were stored refuses to take in a new file until told what to leave out, so none slips in unnoticed. A file that was
+  readable and no longer is stops the update.
+- **Quotes move, lessons stay.** A quote found on another page is pointed there. Only lessons that lost
+  a quote go back to their writer.
+- **New pages extend the plan.** The outline task opens again with its result kept, the planner sees only new pages
+  and answers with additions, and `extend` appends them. Existing units, objectives and concepts cannot
+  change this way. The same happens to `concepts` for each unit that gained an objective.
+- **`old_tasks` holds finished work that was reopened.** A changed plan takes back every lesson whose concept
+  is the same, and `build` uses the last verified version until its replacement passes.
+- `fix` sends one lesson or its questions back with the learner's words. The writer and the checker both see them.
+- The bundle says when each reel (`since`) and question (`questionsSince`) last changed. The player lists
+  changed lessons, drops answers to rewritten questions as evidence, and stops listing dealt-with reports.
+
+## Exam plan
+
+`learning/exam.ts` simulates each day up to the exam: repairs first, then reviews that are due, then an even share of
+new concepts, with the last day kept for going over everything. It is worked out again after every
+answer. What does not fit is listed, with the minutes a day that would be enough. No grade is predicted. Dates come
+from the files only with a quote that contains the day, and the learner confirms them.
 
 ## Who does the work
 

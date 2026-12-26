@@ -7,7 +7,7 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 /** A correct answer this long after an earlier one counts as a spaced recall. */
 const RECALL_GAP = 20 * HOUR;
-const INTERVAL_DAYS = [1, 3, 7, 16, 35];
+export const INTERVAL_DAYS = [1, 3, 7, 16, 35];
 
 const sameSet = (a: string[], b: string[]) => {
   const x = new Set(a), y = new Set(b);
@@ -79,6 +79,8 @@ export function progress(bundle: CourseBundle, events: StudyEvent[], now: Date):
     for (const e of grouped.get(concept.id) ?? []) {
       if (e.kind === "reel-open" || e.kind === "reel-finish") seen = true;
       if (e.kind !== "answer" || e.correct === undefined) continue;
+      // The question was rewritten since. What was said about the old one proves nothing about the new one.
+      if (e.questionId && e.bundleVersion < (bundle.questionsSince?.[e.questionId] ?? 0)) { seen = true; continue; }
       const at = Date.parse(e.at);
       attempts++;
       last = e;

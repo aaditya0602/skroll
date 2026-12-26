@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { learning } from "../learning/index.ts";
 import type { FeedItem } from "../learning/api.ts";
-import { type Session, itemLook, useApp } from "./app-state.ts";
+import { type Session, itemLook, plural, useApp } from "./app-state.ts";
 import { Icon } from "./icons.tsx";
 import { type Look, lookVars } from "./look.ts";
 import { QuestionCard } from "./QuestionCard.tsx";
@@ -105,7 +105,6 @@ function StopCard({ item, look, session, last, onMore }: { item: Extract<FeedIte
   );
 }
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 export function when(t: number, now = Date.now()) {
   const days = Math.round((new Date(t).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 86_400_000);
   if (days <= 0) { const m = Math.max(1, Math.round((t - now) / 60_000)); return m < 60 ? `in ${plural(m, "minute")}` : `in ${plural(Math.round(m / 60), "hour")}`; }

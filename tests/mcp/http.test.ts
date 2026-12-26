@@ -44,7 +44,7 @@ describe("mcp over http", () => {
     await client.connect(
       new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/mcp`), { requestInit: { headers: auth } }),
     );
-    expect((await client.listTools()).tools).toHaveLength(10);
+    expect((await client.listTools()).tools).toHaveLength(12);
     const r = await client.callTool({ name: "skroll_get_course_status", arguments: { courseId: "demo" } });
     expect(r.isError).toBeFalsy();
     await client.close();

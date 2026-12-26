@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import type { Concept } from "../schema/index.ts";
 import type { ConceptState } from "../learning/api.ts";
-import { minutes, useApp } from "./app-state.ts";
+import { minutes, noteOn, useApp } from "./app-state.ts";
 import { STATES } from "./Home.tsx";
 import { Icon } from "./icons.tsx";
 
@@ -37,7 +37,9 @@ export function CourseMap() {
       ) : (
         <>
           {saved.length > 0 && (
-            <section><h2>Saved lessons</h2><ul className="plain">{saved.map((r) => <li key={r.id}><button className="lesson" onClick={() => app.openReel(r.id)}><Icon name="save" size={20} fill /><span>{r.title}<small>{minutes(r.timeline.totalMs)}</small></span></button></li>)}</ul></section>
+            <section><h2>Saved lessons</h2><ul className="plain">{saved.map((r) => <li key={r.id}><button className="lesson" onClick={() => app.openReel(r.id)}><Icon name="save" size={20} fill /><span>{r.title}<small>{minutes(r.timeline.totalMs)}</small>{noteOn(app.events, r.id) && <small className="note">{noteOn(app.events, r.id)}</small>}</span></button></li>)}</ul>
+              {saved.length > 1 && <button className="btn quiet wide" onClick={() => app.start({ kind: "saved", reelIds: saved.map((r) => r.id) })}>Study all {saved.length} saved lessons</button>}
+            </section>
           )}
           <Legend />
           {units.map((u) => <UnitGraph key={u.id} title={u.title} concepts={bundle.concepts.filter((c) => c.unitId === u.id)} open={open} onToggle={toggle} missing={bundle.objectives.filter((o) => o.unitId === u.id && o.status === "missing").map((o) => o.text)} />)}

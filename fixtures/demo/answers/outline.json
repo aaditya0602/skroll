@@ -97,5 +97,29 @@
       ],
       "status": "supported"
     }
+  ],
+  "dates": [
+    {
+      "label": "Problem set due",
+      "date": "2027-01-26",
+      "kind": "assignment",
+      "evidence": [
+        {
+          "chunkId": "@syllabus.md#26 January 2027: Problem set due",
+          "quote": "26 January 2027: Problem set due"
+        }
+      ]
+    },
+    {
+      "label": "Final quiz",
+      "date": "2027-02-23",
+      "kind": "exam",
+      "evidence": [
+        {
+          "chunkId": "@syllabus.md#23 February 2027: Final quiz",
+          "quote": "23 February 2027: Final quiz"
+        }
+      ]
+    }
   ]
 }
