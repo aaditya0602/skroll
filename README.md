@@ -24,23 +24,6 @@ https://github.com/user-attachments/assets/44c3a1e1-4a28-417e-a0a4-fd55f8062019
 - **Your files stay yours.** Everything is stored in `~/.skroll` on your computer. The parts of your
   course needed for a lesson are sent to the AI account you connect. The voice runs locally.
 
-## Status
-
-Early, and honest about it.
-
-| | |
-|---|---|
-| Course folder to finished feed, Claude Code agents driving the CLI | used for a real course of 28 lessons |
-| The installable `/skroll` skill and its MCP agents | two live runs of 10 lessons each, on two courses |
-| Updating a course and fixing reported lessons | covered by automated tests, one live run each on a demo course |
-| Player in Chromium, phone and desktop sizes | covered by automated browser tests, and used on a real phone |
-| Accessibility | every screen passes the automated WCAG 2.2 AA rules, zoom to 320 pixels and keyboard-only use. No test with a screen reader yet |
-| Safari, Firefox | not tested yet |
-| ChatGPT | not tested live, see [adapters/chatgpt](adapters/chatgpt/README.md) |
-
-Lessons are written by a language model and checked by another. That catches a lot, not everything.
-Use the Source button, and trust your lecturer over Skroll.
-
 ## Set up
 
 You need [Node.js](https://nodejs.org) 22.18 or newer and [ffmpeg](https://ffmpeg.org) for the voice.
