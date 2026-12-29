@@ -4,6 +4,8 @@ Scroll your way through a semester. Skroll turns a course folder (syllabus, slid
 private feed of short animated lessons with quizzes and spaced review, using the Claude or ChatGPT
 account you already have.
 
+https://github.com/user-attachments/assets/44c3a1e1-4a28-417e-a0a4-fd55f8062019
+
 ![Three lessons in the three looks: notebook, poster and nightboard](docs/images/looks.png)
 
 - **Lessons are drawn, not filmed.** Each is about a minute of narrated, captioned diagrams: graphs,
@@ -30,7 +32,7 @@ Early, and honest about it.
 |---|---|
 | Course folder to finished feed, Claude Code agents driving the CLI | used for a real course of 28 lessons |
 | The installable `/skroll` skill and its MCP agents | two live runs of 10 lessons each, on two courses |
-| Updating a course and fixing reported lessons | covered by automated tests, no live run yet |
+| Updating a course and fixing reported lessons | covered by automated tests, one live run each on a demo course |
 | Player in Chromium, phone and desktop sizes | covered by automated browser tests, and used on a real phone |
 | Accessibility | every screen passes the automated WCAG 2.2 AA rules, zoom to 320 pixels and keyboard-only use. No test with a screen reader yet |
 | Safari, Firefox | not tested yet |
